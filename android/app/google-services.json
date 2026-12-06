@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "506328059532",
+    "project_id": "resep-nusantara-46170",
+    "storage_bucket": "resep-nusantara-46170.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:506328059532:android:757c61e953cc3bb68d35a9",
+        "android_client_info": {
+          "package_name": "com.kelompok3.resep_nusantara"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBrmnJ7TGGcyr82FqAiYWNb_6dhTY8tu5o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
