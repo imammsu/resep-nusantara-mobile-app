@@ -46,3 +46,25 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+secrets/
+
+# Private keys, signing files, and service-account credentials
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+android/key.properties
+**/service-account*.json
+**/*service-account*.json
+**/*firebase-adminsdk*.json
+**/credentials*.json
+
+# Firebase client configuration is intentionally tracked:
+# android/app/google-services.json
+# lib/firebase_options.dart

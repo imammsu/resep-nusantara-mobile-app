@@ -162,6 +162,24 @@ Kebiasaan yang disepakati:
 
 `lib/firebase_options.dart` **boleh dan harus** ikut di repositori (diizinkan oleh ketentuan dosen).
 
+### Catatan keamanan konfigurasi Firebase
+
+`lib/firebase_options.dart` dan `android/app/google-services.json` berisi
+konfigurasi **client Firebase** seperti project ID, app ID, dan API key client.
+Nilai tersebut memang dikirim ke aplikasi Android dan bukan pengganti aturan
+keamanan; keduanya boleh dan perlu disertakan sesuai ketentuan proyek.
+
+Yang tidak boleh disertakan di GitHub:
+
+- Service account atau Firebase Admin SDK JSON
+- Private key, keystore pribadi/rilis, dan `android/key.properties`
+- Password, token, atau file `.env` berisi credential
+
+File rahasia tersebut sudah masuk daftar `.gitignore`. API key Firebase
+sebaiknya dibatasi di Google Cloud Console berdasarkan package name, SHA-1,
+aplikasi Android, dan API yang diperlukan. Keamanan data tetap bergantung pada
+Firebase Authentication dan Firestore Rules.
+
 ## 8. Menambah paket
 
 Gunakan `flutter pub add <nama-paket>` agar versinya cocok, lalu commit `pubspec.yaml` dan `pubspec.lock`. Beri tahu anggota lain agar menjalankan `flutter pub get`. Setiap paket baru dicatat nanti di README resmi (bagian sumber luar).

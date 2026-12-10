@@ -67,7 +67,7 @@ class ResepNusantaraApp extends StatelessWidget {
             if (value == null) {
               throw StateError('RecipeProvider belum tersedia.');
             }
-            value.setUid(auth.user?.uid);
+            value.setUser(uid: auth.user?.uid, ownerName: auth.profile?.nama);
             return value;
           },
         ),
