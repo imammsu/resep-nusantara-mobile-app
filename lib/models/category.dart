@@ -11,10 +11,13 @@ class Category {
       Category.fromMap(json);
 
   factory Category.fromMap(Map<String, dynamic> map) {
+    final count = mapOrEmpty(map['_count']);
     return Category(
       name: stringOrNull(map['name']) ?? '',
       slug: stringOrNull(map['slug']) ?? '',
-      recipeCount: intOrNull(map['recipeCount'] ?? map['recipe_count']),
+      recipeCount: intOrNull(
+        map['recipeCount'] ?? map['recipe_count'] ?? count['recipes'],
+      ),
     );
   }
 

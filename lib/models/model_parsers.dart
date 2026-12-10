@@ -22,6 +22,21 @@ int? intOrNull(Object? value) {
       double.tryParse(value.toString().trim())?.toInt();
 }
 
+bool? boolOrNull(Object? value) {
+  if (value is bool) return value;
+  if (value == null) return null;
+  switch (value.toString().trim().toLowerCase()) {
+    case 'true':
+    case '1':
+      return true;
+    case 'false':
+    case '0':
+      return false;
+    default:
+      return null;
+  }
+}
+
 DateTime? dateTimeOrNull(Object? value) {
   if (value == null) return null;
   if (value is DateTime) return value;

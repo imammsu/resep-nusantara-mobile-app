@@ -131,8 +131,9 @@ class Recipe {
     final source = sourceValue == null
         ? defaultSource
         : RecipeSourceCode.fromCode(sourceValue);
-    final id =
-        stringOrNull(map['id'] ?? map['slug'] ?? map['documentId']) ?? '';
+    final id = source == RecipeSource.api
+        ? stringOrNull(map['slug'] ?? map['id']) ?? ''
+        : stringOrNull(map['id'] ?? map['documentId'] ?? map['slug']) ?? '';
 
     return Recipe(
       source: source,

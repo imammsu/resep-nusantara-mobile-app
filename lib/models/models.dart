@@ -6,5 +6,6 @@ export 'note.dart';
 export 'nutrition.dart';
 export 'recipe.dart';
 export 'recipe_filter.dart';
+export 'recipe_page.dart';
 export 'recipe_step.dart';
 export 'user_profile.dart';
