@@ -82,6 +82,24 @@ void main() {
       hasLength(1),
     );
   });
+
+  test('loads recipes owned by the active user', () async {
+    final loaded = await provider.loadMyRecipes();
+
+    expect(loaded, isTrue);
+    expect(provider.myRecipes, hasLength(1));
+    expect(provider.myRecipes.single.name, 'Resep Komunitas');
+    expect(provider.myRecipes.single.ownerId, 'user-1');
+  });
+
+  test('deletes an owned recipe from provider state', () async {
+    await provider.loadMyRecipes();
+
+    final deleted = await provider.deleteRecipe('community-recipe');
+
+    expect(deleted, isTrue);
+    expect(provider.myRecipes, isEmpty);
+  });
 }
 
 class FakeRecipeApi implements RecipeRemoteDataSource {

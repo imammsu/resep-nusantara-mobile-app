@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
-/// Placeholder form. TODO (B): form lengkap (Job 7) untuk tambah dan ubah.
-/// Menunjukkan pola pengembalian data: Navigator.pop(context, hasil).
+/// Form resep belum memiliki input data resep.
+///
+/// Jangan mengirim data dummy ke backend. Screen ini akan dihubungkan ke
+/// RecipeProvider.addRecipe setelah field form tersedia.
 class RecipeFormScreen extends StatelessWidget {
   const RecipeFormScreen({super.key});
 
@@ -15,9 +17,9 @@ class RecipeFormScreen extends StatelessWidget {
           children: [
             const Text('Form resep belum dibuat.'),
             const SizedBox(height: 12),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, 'resep-dummy'),
-              child: const Text('Simulasikan simpan'),
+            OutlinedButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Kembali'),
             ),
           ],
         ),

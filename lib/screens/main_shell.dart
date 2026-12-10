@@ -26,7 +26,7 @@ class _MainShellState extends State<MainShell> {
 
   Future<void> _addRecipe() async {
     final result = await Navigator.of(context).pushNamed(AppRoutes.recipeForm);
-    if (!mounted || result == null) return;
+    if (!mounted || result != true) return;
     setState(() => _index = 2); // setelah tambah, pindah ke Resepku
     ScaffoldMessenger.of(
       context,

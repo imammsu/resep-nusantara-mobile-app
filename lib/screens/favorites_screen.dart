@@ -34,13 +34,12 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final favoriteProvider = context.watch<FavoriteProvider>();
     final recipeProvider = context.watch<RecipeProvider>();
     final favorites = favoriteProvider.favorites;
     final recipes = <String, Recipe>{
-      for (final recipe in recipeProvider.allRecipes) recipe.favoriteKey: recipe,
+      for (final recipe in recipeProvider.allRecipes)
+        recipe.favoriteKey: recipe,
     };
 
     return Scaffold(
@@ -72,8 +71,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                 return const _FavoriteMessage(
                   icon: Icons.favorite_border_rounded,
                   title: 'Belum ada resep favorit',
-                  message:
-                      'Simpan resep yang ingin kamu coba. Resep favoritmu akan muncul di sini.',
+                  message: 'Simpan resep yang ingin kamu coba. Resep favoritmu akan muncul di sini.',
                 );
               }
 
@@ -146,9 +144,7 @@ class _FavoritesHeader extends StatelessWidget {
           ),
           child: Text(
             '$count resep',
-            style: textTheme.labelMedium?.copyWith(
-              color: colors.primary,
-            ),
+            style: textTheme.labelMedium?.copyWith(color: colors.primary),
           ),
         ),
       ],
