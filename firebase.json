@@ -1,1 +1,24 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"resep-nusantara-46170","appId":"1:506328059532:android:757c61e953cc3bb68d35a9","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"resep-nusantara-46170","configurations":{"android":"1:506328059532:android:757c61e953cc3bb68d35a9"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "resep-nusantara-46170",
+          "appId": "1:506328059532:android:757c61e953cc3bb68d35a9",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "resep-nusantara-46170",
+          "configurations": {
+            "android": "1:506328059532:android:757c61e953cc3bb68d35a9"
+          }
+        }
+      }
+    }
+  },
+  "firestore": {
+    "rules": "firebase/firestore.rules"
+  }
+}
