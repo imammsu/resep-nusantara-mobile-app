@@ -68,7 +68,6 @@ android/key.properties
 # Firebase client configuration is local-only.
 # Copy the *.example files and fill in the local Firebase values.
 android/app/google-services.json
-/config/firebase_defines.json
 
 # Local UI reference screenshots.
 /*Resep Nusantara.jpg

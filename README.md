@@ -42,28 +42,21 @@ flutter pub get
 Siapkan perangkat, lalu jalankan:
 
 ```powershell
-flutter devices                   # perangkat harus muncul
-flutter run --dart-define-from-file=config/firebase_defines.json
-flutter run -d <id-perangkat> --dart-define-from-file=config/firebase_defines.json
+flutter devices     # perangkat harus muncul
+flutter run         # jika hanya ada satu perangkat
+flutter run -d <id-perangkat>
 ```
 
 Siapkan konfigurasi Firebase lokal sebelum menjalankan aplikasi:
 
 ```powershell
-Copy-Item config/firebase_defines.json.example config/firebase_defines.json
+Copy-Item .env.example .env
 Copy-Item android/app/google-services.json.example android/app/google-services.json
 ```
 
-Isi `GANTI_DENGAN_FIREBASE_API_KEY` pada kedua file dengan API key Firebase
-lokal. Kedua file hasil salinan sudah diabaikan Git dan tidak boleh di-commit.
-Jalankan aplikasi dengan:
-
-```powershell
-flutter run --dart-define-from-file=config/firebase_defines.json
-```
-
-`lib/firebase_options.dart` membaca API key melalui `--dart-define`, sehingga
-API key tidak tersimpan di source code.
+Isi `GANTI_DENGAN_FIREBASE_API_KEY` pada `.env` dan
+`android/app/google-services.json` dengan API key Firebase lokal. Kedua file
+hasil salinan sudah diabaikan Git dan tidak boleh di-commit.
 
 ### Memakai HP lewat kabel USB
 
@@ -179,14 +172,14 @@ Kebiasaan yang disepakati:
 - Folder `build/` dan `.dart_tool/` (sudah diabaikan oleh `.gitignore` bawaan Flutter)
 - Keystore rilis atau pribadi
 
-- `android/app/google-services.json` dan `config/firebase_defines.json` yang
-  berisi konfigurasi lokal Firebase
+- `.env` dan `android/app/google-services.json` yang berisi konfigurasi lokal
+  Firebase
 - Screenshot referensi UI lokal dengan nama `*Resep Nusantara.jpg/png`
 
 ### Catatan keamanan konfigurasi Firebase
 
 Project ID dan app ID tetap berada di source karena bukan credential rahasia.
-API key client disediakan melalui file lokal dan tidak disimpan di Git.
+API key client disediakan melalui file `.env` lokal dan tidak disimpan di Git.
 
 Yang tidak boleh disertakan di GitHub:
 
