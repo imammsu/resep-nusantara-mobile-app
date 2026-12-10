@@ -2,12 +2,15 @@ import '../models/category.dart';
 import '../models/favorite_item.dart';
 import '../models/note.dart';
 import '../models/recipe.dart';
+import '../models/recipe_page.dart';
 import '../models/user_profile.dart';
 
 abstract interface class RecipeRemoteDataSource {
   Future<List<Category>> fetchCategories();
 
   Future<List<Recipe>> fetchAllRecipes();
+
+  Future<RecipePage<Recipe>> fetchRecipesPage({int page = 1, int limit = 12});
 
   Future<Recipe> fetchRecipeDetail(String slug);
 }

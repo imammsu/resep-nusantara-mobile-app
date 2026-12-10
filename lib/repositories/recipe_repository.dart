@@ -6,6 +6,7 @@ import '../config/api_config.dart';
 import '../exceptions/repository_exception.dart';
 import '../models/category.dart';
 import '../models/recipe.dart';
+import '../models/recipe_page.dart';
 import '../models/repository_result.dart';
 import '../services/firestore_service.dart';
 import '../services/local_db_service.dart';
@@ -113,6 +114,71 @@ class RecipeRepository {
           cause: apiError,
         );
       }
+    }
+  }
+
+  Future<RepositoryResult<RecipePage<Recipe>>> getApiRecipesPageResult({
+    int page = 1,
+    int limit = ApiConfig.pageSize,
+    bool refresh = false,
+  }) async {
+    if (page < 1 || limit < 1) {
+      throw ArgumentError('Page dan limit harus lebih besar dari 0.');
+    }
+
+    final key = 'api_recipes_page:$page:$limit';
+    final cached = await _readRecipePageCache(key);
+    if (!refresh && cached != null) {
+      return RepositoryResult(data: cached, source: RepositoryDataSource.cache);
+    }
+
+    try {
+      final result = await _api.fetchRecipesPage(page: page, limit: limit);
+      await _writeRecipePageCache(key, 'api_recipes_page', result);
+      return RepositoryResult(
+        data: result,
+        source: RepositoryDataSource.remote,
+      );
+    } catch (apiError) {
+      if (cached != null) {
+        return RepositoryResult(
+          data: cached,
+          source: RepositoryDataSource.cache,
+          warning: _warning(apiError),
+        );
+      }
+
+      if (page == 1) {
+        try {
+          final seed = await _readSeedRecipes();
+          final items = seed.take(limit).toList(growable: false);
+          final seedPage = RecipePage<Recipe>(
+            items: items,
+            currentPage: 1,
+            totalItems: seed.length,
+            totalPages: (seed.length / limit).ceil(),
+            hasNextPage: seed.length > limit,
+            hasPreviousPage: false,
+          );
+          await _writeRecipePageCache(key, 'api_seed_page', seedPage);
+          return RepositoryResult(
+            data: seedPage,
+            source: RepositoryDataSource.seed,
+            warning: _warning(apiError),
+          );
+        } catch (seedError) {
+          throw _repositoryError(
+            'Halaman resep API tidak tersedia dari API, cache, atau seed.',
+            seedError,
+            cause: apiError,
+          );
+        }
+      }
+
+      throw _repositoryError(
+        'Halaman resep API tidak tersedia dari API atau cache.',
+        apiError,
+      );
     }
   }
 
@@ -401,6 +467,32 @@ class RecipeRepository {
         .toList(growable: false);
   }
 
+  Future<RecipePage<Recipe>?> _readRecipePageCache(String key) async {
+    final data = await _safeReadJson(key);
+    if (data is! Map) return null;
+    final map = Map<String, dynamic>.from(data);
+    final rawItems = map['items'];
+    if (rawItems is! List) return null;
+
+    final items = rawItems
+        .whereType<Map>()
+        .map(
+          (item) => Recipe.fromJson(
+            Map<String, dynamic>.from(item),
+            defaultSource: RecipeSource.api,
+          ),
+        )
+        .toList(growable: false);
+    return RecipePage<Recipe>(
+      items: items,
+      currentPage: int.tryParse('${map['currentPage']}') ?? 1,
+      totalItems: int.tryParse('${map['totalItems']}'),
+      totalPages: int.tryParse('${map['totalPages']}'),
+      hasNextPage: map['hasNextPage'] == true,
+      hasPreviousPage: map['hasPreviousPage'] == true,
+    );
+  }
+
   Future<Recipe?> _readRecipeCache(String key) async {
     final data = await _safeReadJson(key);
     if (data is! Map) return null;
@@ -452,6 +544,25 @@ class RecipeRepository {
       key: key,
       type: type,
       payload: recipes.map((recipe) => recipe.toJson()).toList(),
+    );
+  }
+
+  Future<void> _writeRecipePageCache(
+    String key,
+    String type,
+    RecipePage<Recipe> page,
+  ) {
+    return _writeCache(
+      key: key,
+      type: type,
+      payload: <String, dynamic>{
+        'items': page.items.map((recipe) => recipe.toJson()).toList(),
+        'currentPage': page.currentPage,
+        'totalItems': page.totalItems,
+        'totalPages': page.totalPages,
+        'hasNextPage': page.hasNextPage,
+        'hasPreviousPage': page.hasPreviousPage,
+      },
     );
   }
 

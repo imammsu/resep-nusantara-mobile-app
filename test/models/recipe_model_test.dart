@@ -95,5 +95,29 @@ void main() {
       expect(filter.matches(recipe), isTrue);
       expect(filter.activeCount, 3);
     });
+
+    test('matches grouped spiciness levels', () {
+      final mediumRecipe = Recipe(
+        source: RecipeSource.api,
+        id: 'medium',
+        name: 'Soto',
+        spicinessLevel: 2,
+      );
+      final spicyRecipe = Recipe(
+        source: RecipeSource.api,
+        id: 'spicy',
+        name: 'Rendang',
+        spicinessLevel: 4,
+      );
+
+      const mediumFilter = RecipeFilter(
+        spiciness: RecipeSpicinessFilter.medium,
+      );
+      const spicyFilter = RecipeFilter(spiciness: RecipeSpicinessFilter.spicy);
+
+      expect(mediumFilter.matches(mediumRecipe), isTrue);
+      expect(mediumFilter.matches(spicyRecipe), isFalse);
+      expect(spicyFilter.matches(spicyRecipe), isTrue);
+    });
   });
 }

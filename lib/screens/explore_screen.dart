@@ -3,12 +3,15 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../config/routes.dart';
+import '../models/category.dart';
 import '../models/recipe.dart';
 import '../models/recipe_filter.dart';
 import '../providers/auth_provider.dart';
 import '../providers/favorite_provider.dart';
 import '../providers/recipe_provider.dart';
 import 'recipe_detail_screen.dart';
+import '../providers/theme_provider.dart';
 
 class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
@@ -19,6 +22,13 @@ class ExploreScreen extends StatefulWidget {
 
 class _ExploreScreenState extends State<ExploreScreen> {
   RecipeFilter _filter = const RecipeFilter();
+  final _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -38,11 +48,13 @@ class _ExploreScreenState extends State<ExploreScreen> {
   }
 
   Future<void> _showFilterSheet() async {
+    final categories = context.read<RecipeProvider>().categories;
     final result = await showModalBottomSheet<RecipeFilter>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (_) => _ExploreFilterSheet(initial: _filter),
+      builder: (_) =>
+          _ExploreFilterSheet(initial: _filter, categories: categories),
     );
     if (result != null && mounted) _applyFilter(result);
   }
@@ -55,8 +67,35 @@ class _ExploreScreenState extends State<ExploreScreen> {
       return;
     }
     final recipe = recipes[math.Random().nextInt(recipes.length)];
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Ide masak hari ini: ${recipe.name}')),
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Ide masak hari ini',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 8),
+              Text(recipe.name, style: Theme.of(context).textTheme.titleLarge),
+              if (recipe.origin != null) ...[
+                const SizedBox(height: 4),
+                Text(recipe.origin!),
+              ],
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Tutup'),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -64,6 +103,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Widget build(BuildContext context) {
     final recipeProvider = context.watch<RecipeProvider>();
     final auth = context.watch<AuthProvider>();
+    final themeProvider = context.watch<ThemeProvider>();
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final communityRecipes = recipeProvider.communityRecipes
@@ -81,6 +121,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
         child: RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(
+            controller: _scrollController,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
             children: [
               Row(
@@ -94,20 +135,20 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     ),
                   ),
                   _RoundAction(
-                    icon: Icons.dark_mode_outlined,
-                    label: 'Pengaturan tema',
-                    onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Tema mengikuti pengaturan perangkat.'),
-                      ),
-                    ),
+                    icon: themeProvider.isDark
+                        ? Icons.light_mode_outlined
+                        : Icons.dark_mode_outlined,
+                    label: themeProvider.isDark
+                        ? 'Gunakan tema terang'
+                        : 'Gunakan tema gelap',
+                    onTap: () => context.read<ThemeProvider>().toggleTheme(),
                   ),
                   const SizedBox(width: 8),
                   _RoundAction(
-                    icon: Icons.tune_rounded,
-                    label: 'Filter resep',
-                    onTap: _showFilterSheet,
-                    badge: _filter.activeCount,
+                    icon: Icons.edit_note_outlined,
+                    label: 'Tambah catatan',
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.noteForm),
                   ),
                   const SizedBox(width: 8),
                   _RoundAction(
@@ -121,7 +162,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
               Text('Mau masak\napa hari ini?', style: textTheme.displayLarge),
               const SizedBox(height: 12),
               _SearchField(
-                onChanged: (query) => _applyFilter(_filter.copyWith(query: query)),
+                onChanged: (query) =>
+                    _applyFilter(_filter.copyWith(query: query)),
                 onFilterTap: _showFilterSheet,
                 filterCount: _filter.activeCount,
               ),
@@ -134,7 +176,9 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     _CategoryChip(
                       label: 'Semua',
                       selected: _filter.categorySlug == null,
-                      onTap: () => _applyFilter(_filter.copyWith(clearCategorySlug: true)),
+                      onTap: () => _applyFilter(
+                        _filter.copyWith(clearCategorySlug: true),
+                      ),
                     ),
                     for (final category in recipeProvider.categories)
                       _CategoryChip(
@@ -189,17 +233,19 @@ class _ExploreScreenState extends State<ExploreScreen> {
               else ...[
                 if (recipeProvider.apiErrorMessage != null)
                   _InlineNotice(
-                    message: 'Sumber Nusantara: ${recipeProvider.apiErrorMessage}',
+                    message:
+                        'Sumber Nusantara: ${recipeProvider.apiErrorMessage}',
                   ),
                 if (recipeProvider.communityErrorMessage != null)
                   _InlineNotice(
-                    message: 'Sumber Komunitas: ${recipeProvider.communityErrorMessage}',
+                    message:
+                        'Sumber Komunitas: ${recipeProvider.communityErrorMessage}',
                   ),
                 if (_filter.sourceFilter != RecipeSourceFilter.api)
                   _RecipeSection(
                     title: 'Resep Komunitas Terbaru',
                     count: communityRecipes.length,
-                    recipes: communityRecipes.take(2).toList(growable: false),
+                    recipes: communityRecipes,
                     emptyMessage: 'Belum ada resep komunitas yang cocok.',
                   ),
                 if (_filter.sourceFilter != RecipeSourceFilter.community)
@@ -208,6 +254,22 @@ class _ExploreScreenState extends State<ExploreScreen> {
                     count: apiRecipes.length,
                     recipes: apiRecipes,
                     emptyMessage: 'Resep Nusantara belum tersedia.',
+                  ),
+                if (recipeProvider.isLoadingPage)
+                  const Padding(
+                    padding: EdgeInsets.only(top: 16),
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                if (recipeProvider.hasPreviousPage ||
+                    recipeProvider.hasNextPage)
+                  _PaginationControls(
+                    currentPage: recipeProvider.currentPage,
+                    totalPages: recipeProvider.totalPages,
+                    hasPreviousPage: recipeProvider.hasPreviousPage,
+                    hasNextPage: recipeProvider.hasNextPage,
+                    isLoading: recipeProvider.isLoadingPage,
+                    onPrevious: () => _goToPage(recipeProvider.currentPage - 1),
+                    onNext: () => _goToPage(recipeProvider.currentPage + 1),
                   ),
                 if (allRecipes.isEmpty &&
                     recipeProvider.exploreInitialized &&
@@ -223,11 +285,27 @@ class _ExploreScreenState extends State<ExploreScreen> {
 
   void _applyFilter(RecipeFilter filter) {
     setState(() => _filter = filter);
-    context.read<RecipeProvider>().applyFilter(filter);
+    final provider = context.read<RecipeProvider>();
+    provider.applyFilter(filter);
+    if (provider.currentPage != 1) {
+      provider.loadExplorePage(page: 1);
+    }
   }
 
   void _selectSource(RecipeSourceFilter source) {
     _applyFilter(_filter.copyWith(sourceFilter: source));
+  }
+
+  Future<void> _goToPage(int page) async {
+    final provider = context.read<RecipeProvider>();
+    if (page < 1 || provider.isLoadingPage) return;
+    final loaded = await provider.loadExplorePage(page: page);
+    if (!loaded || !mounted) return;
+    await _scrollController.animateTo(
+      0,
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOut,
+    );
   }
 }
 
@@ -289,13 +367,11 @@ class _RoundAction extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.badge = 0,
   });
 
   final IconData icon;
   final String label;
   final VoidCallback onTap;
-  final int badge;
 
   @override
   Widget build(BuildContext context) {
@@ -317,27 +393,6 @@ class _RoundAction extends StatelessWidget {
               color: colors.primary,
             ),
           ),
-          if (badge > 0)
-            Positioned(
-              top: -3,
-              right: -3,
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: BoxDecoration(
-                  color: colors.primary,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  '$badge',
-                  style: TextStyle(
-                    color: colors.onPrimary,
-                    fontSize: 9,
-                    height: 1,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ),
         ],
       ),
     );
@@ -725,25 +780,180 @@ class _FavoriteButton extends StatelessWidget {
   }
 }
 
+class _PaginationControls extends StatelessWidget {
+  const _PaginationControls({
+    required this.currentPage,
+    required this.totalPages,
+    required this.hasPreviousPage,
+    required this.hasNextPage,
+    required this.isLoading,
+    required this.onPrevious,
+    required this.onNext,
+  });
+
+  final int currentPage;
+  final int? totalPages;
+  final bool hasPreviousPage;
+  final bool hasNextPage;
+  final bool isLoading;
+  final VoidCallback onPrevious;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    final pageDescription = totalPages == null
+        ? 'Halaman $currentPage'
+        : 'Halaman $currentPage dari $totalPages';
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 24, bottom: 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.surfaceContainerLow,
+          border: Border.all(color: colors.outlineVariant),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(6),
+          child: Row(
+            children: [
+              _PaginationButton(
+                icon: Icons.chevron_left_rounded,
+                tooltip: 'Halaman sebelumnya',
+                enabled: hasPreviousPage && !isLoading,
+                onPressed: onPrevious,
+              ),
+              Expanded(
+                child: Center(
+                  child: Semantics(
+                    label: pageDescription,
+                    liveRegion: isLoading,
+                    child: Container(
+                      constraints: const BoxConstraints(minWidth: 112),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 9,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.primary.withValues(alpha: 0.10),
+                        border: Border.all(
+                          color: colors.primary.withValues(alpha: 0.18),
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.menu_book_rounded,
+                              size: 16,
+                              color: colors.primary,
+                            ),
+                            const SizedBox(width: 7),
+                            Text(
+                              totalPages == null
+                                  ? 'Halaman $currentPage'
+                                  : 'Halaman $currentPage / $totalPages',
+                              style: textTheme.labelLarge?.copyWith(
+                                color: colors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              _PaginationButton(
+                icon: Icons.chevron_right_rounded,
+                tooltip: 'Halaman berikutnya',
+                enabled: hasNextPage && !isLoading,
+                onPressed: onNext,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PaginationButton extends StatelessWidget {
+  const _PaginationButton({
+    required this.icon,
+    required this.tooltip,
+    required this.enabled,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final bool enabled;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return IconButton(
+      onPressed: enabled ? onPressed : null,
+      tooltip: tooltip,
+      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+      style: IconButton.styleFrom(
+        backgroundColor: enabled
+            ? colors.primary
+            : colors.surfaceContainerHighest,
+        foregroundColor: enabled ? colors.onPrimary : colors.onSurfaceVariant,
+        disabledBackgroundColor: colors.surfaceContainerHighest,
+        disabledForegroundColor: colors.onSurfaceVariant.withValues(
+          alpha: 0.45,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+      ),
+      icon: Icon(icon, size: 24),
+    );
+  }
+}
+
 class _ExploreFilterSheet extends StatefulWidget {
-  const _ExploreFilterSheet({required this.initial});
+  const _ExploreFilterSheet({required this.initial, required this.categories});
 
   final RecipeFilter initial;
+  final List<Category> categories;
 
   @override
   State<_ExploreFilterSheet> createState() => _ExploreFilterSheetState();
 }
 
 class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
+  static const _regions = <String>[
+    'Semua Daerah',
+    'Sumatera',
+    'Jawa',
+    'Bali & Nusa Tenggara',
+    'Sulawesi',
+    'Kalimantan',
+    'Maluku & Papua',
+    'Tanpa daerah khusus',
+  ];
+
   late RecipeSourceFilter _source = widget.initial.sourceFilter;
+  late String? _categorySlug = widget.initial.categorySlug;
+  late String? _wilayah = widget.initial.wilayah;
   late RecipeDifficulty? _difficulty = widget.initial.difficulty;
+  late RecipeSpicinessFilter? _spiciness = widget.initial.spiciness;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           20,
           8,
@@ -751,12 +961,68 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
           20 + MediaQuery.viewInsetsOf(context).bottom,
         ),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Filter Resep', style: textTheme.headlineMedium),
-            const SizedBox(height: 18),
-            Text('Sumber resep', style: textTheme.titleMedium),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Filter Lanjutan',
+                    style: textTheme.headlineMedium,
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Tutup',
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text('Daerah Asal', style: textTheme.titleMedium),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: _wilayah ?? _regions.first,
+              decoration: const InputDecoration(hintText: 'Semua Daerah'),
+              items: _regions
+                  .map(
+                    (region) => DropdownMenuItem<String>(
+                      value: region,
+                      child: Text(region),
+                    ),
+                  )
+                  .toList(growable: false),
+              onChanged: (value) {
+                setState(() {
+                  _wilayah = value == _regions.first ? null : value;
+                });
+              },
+            ),
+            const SizedBox(height: 16),
+            Text('Kategori Makanan', style: textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                _FilterOption<String?>(
+                  label: 'Semua',
+                  value: null,
+                  selected: _categorySlug,
+                  onSelected: (value) => setState(() => _categorySlug = value),
+                ),
+                for (final category in widget.categories)
+                  _FilterOption<String?>(
+                    label: category.name,
+                    value: category.slug,
+                    selected: _categorySlug,
+                    onSelected: (value) =>
+                        setState(() => _categorySlug = value),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text('Sumber Resep', style: textTheme.titleMedium),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -782,7 +1048,7 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
               ],
             ),
             const SizedBox(height: 16),
-            Text('Tingkat kesulitan', style: textTheme.titleMedium),
+            Text('Tingkat Kesulitan', style: textTheme.titleMedium),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -813,18 +1079,45 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
                 ),
               ],
             ),
+            const SizedBox(height: 16),
+            Text('Tingkat Pedas', style: textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              children: [
+                _FilterOption<RecipeSpicinessFilter?>(
+                  label: 'Semua',
+                  value: null,
+                  selected: _spiciness,
+                  onSelected: (value) => setState(() => _spiciness = value),
+                ),
+                _FilterOption<RecipeSpicinessFilter?>(
+                  label: 'Tidak Pedas',
+                  value: RecipeSpicinessFilter.notSpicy,
+                  selected: _spiciness,
+                  onSelected: (value) => setState(() => _spiciness = value),
+                ),
+                _FilterOption<RecipeSpicinessFilter?>(
+                  label: 'Sedang',
+                  value: RecipeSpicinessFilter.medium,
+                  selected: _spiciness,
+                  onSelected: (value) => setState(() => _spiciness = value),
+                ),
+                _FilterOption<RecipeSpicinessFilter?>(
+                  label: 'Pedas',
+                  value: RecipeSpicinessFilter.spicy,
+                  selected: _spiciness,
+                  onSelected: (value) => setState(() => _spiciness = value),
+                ),
+              ],
+            ),
             const SizedBox(height: 24),
             Row(
               children: [
                 Expanded(
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(
-                      context,
-                      widget.initial.copyWith(
-                        clearDifficulty: true,
-                        sourceFilter: RecipeSourceFilter.all,
-                      ),
-                    ),
+                  child: OutlinedButton(
+                    onPressed: () =>
+                        Navigator.pop(context, const RecipeFilter()),
                     child: const Text('Reset'),
                   ),
                 ),
@@ -835,9 +1128,16 @@ class _ExploreFilterSheetState extends State<_ExploreFilterSheet> {
                     onPressed: () => Navigator.pop(
                       context,
                       widget.initial.copyWith(
+                        categorySlug: _categorySlug,
+                        wilayah: _wilayah,
                         sourceFilter: _source,
                         difficulty: _difficulty,
+                        spiciness: _spiciness,
+                        clearCategorySlug: _categorySlug == null,
+                        clearWilayah: _wilayah == null,
                         clearDifficulty: _difficulty == null,
+                        clearSpiciness: _spiciness == null,
+                        clearSpicinessLevel: true,
                       ),
                     ),
                     child: const Text('Terapkan Filter'),
@@ -995,4 +1295,3 @@ String _heatLabel(int? level) {
   if (level <= 2) return 'Sedikit Pedas';
   return 'Pedas';
 }
-

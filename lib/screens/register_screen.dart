@@ -37,7 +37,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
     if (!_acceptedTerms) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Setujui ketentuan dan kebijakan privasi terlebih dahulu.'),
+          content: Text(
+            'Setujui ketentuan dan kebijakan privasi terlebih dahulu.',
+          ),
         ),
       );
       return;
@@ -72,9 +74,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
         child: Column(
           children: [
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 28, 16, 20),
-                child: Center(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 28, 16, 20),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 420),
                     child: Column(
@@ -187,8 +189,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   validator: Validators.confirmPassword(
                                     () => _password.text,
                                   ),
-                                  onFieldSubmitted:
-                                      isLoading ? null : (_) => _submit(),
+                                  onFieldSubmitted: isLoading
+                                      ? null
+                                      : (_) => _submit(),
                                   decoration: InputDecoration(
                                     hintText: 'Ulangi kata sandi',
                                     prefixIcon: const Icon(
@@ -221,9 +224,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                         onChanged: isLoading
                                             ? null
                                             : (value) => setState(() {
-                                                  _acceptedTerms =
-                                                      value ?? false;
-                                                }),
+                                                _acceptedTerms = value ?? false;
+                                              }),
                                         visualDensity: VisualDensity.compact,
                                         activeColor: colors.primary,
                                       ),

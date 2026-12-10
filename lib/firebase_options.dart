@@ -3,6 +3,7 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 /// Default [FirebaseOptions] for use with your Firebase apps.
 ///
@@ -52,11 +53,21 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyBrmnJ7TGGcyr82FqAiYWNb_6dhTY8tu5o',
-    appId: '1:506328059532:android:757c61e953cc3bb68d35a9',
-    messagingSenderId: '506328059532',
-    projectId: 'resep-nusantara-46170',
-    storageBucket: 'resep-nusantara-46170.firebasestorage.app',
-  );
+  static FirebaseOptions get android {
+    final apiKey = dotenv.env['FIREBASE_API_KEY'];
+    if (apiKey == null || apiKey.isEmpty) {
+      throw UnsupportedError(
+        'FIREBASE_API_KEY belum dikonfigurasi. '
+        'Isi FIREBASE_API_KEY pada file .env.',
+      );
+    }
+
+    return FirebaseOptions(
+      apiKey: apiKey,
+      appId: '1:506328059532:android:757c61e953cc3bb68d35a9',
+      messagingSenderId: '506328059532',
+      projectId: 'resep-nusantara-46170',
+      storageBucket: 'resep-nusantara-46170.firebasestorage.app',
+    );
+  }
 }

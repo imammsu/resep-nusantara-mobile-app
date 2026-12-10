@@ -42,12 +42,21 @@ flutter pub get
 Siapkan perangkat, lalu jalankan:
 
 ```powershell
-flutter devices                   # perangkat harus muncul
-flutter run                       # jika hanya ada satu perangkat
-flutter run -d <id-perangkat>     # jika ada lebih dari satu
+flutter devices     # perangkat harus muncul
+flutter run         # jika hanya ada satu perangkat
+flutter run -d <id-perangkat>
 ```
 
-**Jangan menjalankan `flutterfire configure` lagi.** File `lib/firebase_options.dart` sudah ada di repositori dan menghubungkan aplikasi ke proyek Firebase kelompok. Menjalankannya ulang bisa menimpa konfigurasi atau membuat aplikasi Android baru di Firebase.
+Siapkan konfigurasi Firebase lokal sebelum menjalankan aplikasi:
+
+```powershell
+Copy-Item .env.example .env
+Copy-Item android/app/google-services.json.example android/app/google-services.json
+```
+
+Isi `GANTI_DENGAN_FIREBASE_API_KEY` pada `.env` dan
+`android/app/google-services.json` dengan API key Firebase lokal. Kedua file
+hasil salinan sudah diabaikan Git dan tidak boleh di-commit.
 
 ### Memakai HP lewat kabel USB
 
@@ -83,6 +92,9 @@ Aplikasi bisa dijalankan **tanpa** akses konsol. Konsol hanya dibutuhkan untuk m
 *Project settings → Users and permissions → Add member*
 
 Lalu buka <https://console.firebase.google.com> dan pilih proyek kelompok.
+
+Login aplikasi menggunakan email dan password melalui Firebase Authentication.
+Provider Google tidak diperlukan untuk menjalankan aplikasi.
 
 ---
 
@@ -124,7 +136,7 @@ UI (B)  →  Provider (C)  →  Repository / Service (A)
 | Navigasi bawah dengan tombol `+` di tengah | Grid resep, pencarian, filter |
 | Uji koneksi REST API (kategori) | Detail Resep, Mode Memasak |
 | | Form Resep, Favorit, Resepku |
-| | Edit profil, Google Sign-In |
+| | Edit profil |
 
 Spesifikasi lengkap fitur dan halaman ada di `PRD_ResepNusantara.md`.
 
@@ -137,11 +149,11 @@ Satu branch per anggota. Jangan commit langsung ke `main`.
 ```powershell
 git checkout main
 git pull                              # selalu ambil terbaru sebelum mulai
-git checkout -b a/auth-google         # awalan a/, b/, atau c/ sesuai peran
+git checkout -b a/auth                # awalan a/, b/, atau c/ sesuai peran
 # ... kerjakan, lalu:
 git add .
-git commit -m "A: tambah signInWithGoogle di AuthService"
-git push -u origin a/auth-google
+git commit -m "A: perbaiki autentikasi email"
+git push -u origin a/auth
 ```
 
 Lalu buat **Pull Request** ke `main` dan minta satu anggota lain meninjau sebelum digabung.
@@ -160,14 +172,14 @@ Kebiasaan yang disepakati:
 - Folder `build/` dan `.dart_tool/` (sudah diabaikan oleh `.gitignore` bawaan Flutter)
 - Keystore rilis atau pribadi
 
-`lib/firebase_options.dart` **boleh dan harus** ikut di repositori (diizinkan oleh ketentuan dosen).
+- `.env` dan `android/app/google-services.json` yang berisi konfigurasi lokal
+  Firebase
+- Screenshot referensi UI lokal dengan nama `*Resep Nusantara.jpg/png`
 
 ### Catatan keamanan konfigurasi Firebase
 
-`lib/firebase_options.dart` dan `android/app/google-services.json` berisi
-konfigurasi **client Firebase** seperti project ID, app ID, dan API key client.
-Nilai tersebut memang dikirim ke aplikasi Android dan bukan pengganti aturan
-keamanan; keduanya boleh dan perlu disertakan sesuai ketentuan proyek.
+Project ID dan app ID tetap berada di source karena bukan credential rahasia.
+API key client disediakan melalui file `.env` lokal dan tidak disimpan di Git.
 
 Yang tidak boleh disertakan di GitHub:
 
@@ -175,10 +187,8 @@ Yang tidak boleh disertakan di GitHub:
 - Private key, keystore pribadi/rilis, dan `android/key.properties`
 - Password, token, atau file `.env` berisi credential
 
-File rahasia tersebut sudah masuk daftar `.gitignore`. API key Firebase
-sebaiknya dibatasi di Google Cloud Console berdasarkan package name, SHA-1,
-aplikasi Android, dan API yang diperlukan. Keamanan data tetap bergantung pada
-Firebase Authentication dan Firestore Rules.
+File lokal tersebut sudah masuk daftar `.gitignore`. Keamanan data tetap
+bergantung pada Firebase Authentication dan Firestore Rules.
 
 ## 8. Menambah paket
 
@@ -217,7 +227,6 @@ Sebelum pengumpulan, README ini diperluas agar memuat semua yang diminta dosen:
 - [ ] **Tabel pemetaan modul ke file dan layar** (Job 1 sampai 12 dan layanan cloud/API)
 - [ ] Catatan konfigurasi API: alamat di `lib/config/api_config.dart`, API ini tanpa API key
 - [ ] **Daftar sumber luar** beserta tautan: `api-resep-masakan` (<https://github.com/Aldikurniawan19/api-resep-masakan>), dokumentasi FlutterFire/Firebase, dan semua paket tambahan
-- [ ] Catatan bahwa login Google (jika dipakai) membutuhkan SHA-1 terdaftar
 - [ ] Folder `screenshots/` berisi tangkapan layar tiap halaman utama
 
 Pembagian penulisan README: **A** (cara menjalankan, akun uji, konfigurasi), **B** (daftar halaman dan screenshot), **C** (tabel pemetaan modul dan sumber luar).
