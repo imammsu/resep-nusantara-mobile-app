@@ -4,13 +4,14 @@ import '../models/favorite_item.dart';
 import '../models/note.dart';
 import '../models/recipe.dart';
 import '../models/user_profile.dart';
+import '../repositories/data_sources.dart';
 
 /// Firestore access layer for profiles, community recipes, favorites, and
 /// personal notes.
 ///
 /// This class does not notify UI state. Providers are responsible for loading,
 /// error, and success state.
-class FirestoreService {
+class FirestoreService implements CommunityDataSource {
   FirestoreService({FirebaseFirestore? firestore})
     : _firestore = firestore ?? FirebaseFirestore.instance;
 
@@ -22,6 +23,7 @@ class FirestoreService {
   CollectionReference<Map<String, dynamic>> get _recipes =>
       _firestore.collection('resep');
 
+  @override
   Future<UserProfile?> getProfile(String uid) async {
     final snapshot = await _users.doc(uid).get();
     final data = snapshot.data();
@@ -49,6 +51,7 @@ class FirestoreService {
     }, SetOptions(merge: true));
   }
 
+  @override
   Future<List<Recipe>> getCommunityRecipes({int limit = 20}) async {
     final snapshot = await _recipes
         .orderBy('createdAt', descending: true)
@@ -65,6 +68,7 @@ class FirestoreService {
   /// Fetches the current user's recipes without requiring a composite index.
   ///
   /// The query uses only ownerId and sorts the small result set in memory.
+  @override
   Future<List<Recipe>> getMyRecipes(String uid) async {
     final snapshot = await _recipes.where('ownerId', isEqualTo: uid).get();
     final recipes = snapshot.docs
@@ -84,6 +88,15 @@ class FirestoreService {
     return List<Recipe>.unmodifiable(recipes);
   }
 
+  @override
+  Future<Recipe?> getCommunityRecipe(String id) async {
+    final snapshot = await _recipes.doc(id).get();
+    final data = snapshot.data();
+    if (!snapshot.exists || data == null) return null;
+    return Recipe.fromFirestoreMap(snapshot.id, data);
+  }
+
+  @override
   Future<String> createRecipe(Recipe recipe) async {
     _validateRecipeForWrite(recipe);
     final document = _recipes.doc();
@@ -96,6 +109,7 @@ class FirestoreService {
     return document.id;
   }
 
+  @override
   Future<void> updateRecipe(Recipe recipe) async {
     _validateRecipeForWrite(recipe);
     if (recipe.id.trim().isEmpty) {
@@ -108,6 +122,7 @@ class FirestoreService {
     await _recipes.doc(recipe.id).update(data);
   }
 
+  @override
   Future<void> deleteRecipe(String recipeId) {
     if (recipeId.trim().isEmpty) {
       throw ArgumentError.value(recipeId, 'recipeId', 'ID wajib diisi.');
@@ -115,6 +130,7 @@ class FirestoreService {
     return _recipes.doc(recipeId).delete();
   }
 
+  @override
   Future<List<FavoriteItem>> getFavorites(String uid) async {
     final snapshot = await _users
         .doc(uid)
@@ -132,6 +148,7 @@ class FirestoreService {
         .toList(growable: false);
   }
 
+  @override
   Future<void> saveFavorite(String uid, FavoriteItem item) {
     return _users.doc(uid).collection('favorit').doc(item.key).set(
       <String, dynamic>{
@@ -142,6 +159,7 @@ class FirestoreService {
     );
   }
 
+  @override
   Future<void> removeFavorite(String uid, String key) {
     if (key.trim().isEmpty) {
       throw ArgumentError.value(key, 'key', 'Key wajib diisi.');
@@ -149,6 +167,7 @@ class FirestoreService {
     return _users.doc(uid).collection('favorit').doc(key).delete();
   }
 
+  @override
   Future<Note?> getNote(String uid, String key) async {
     final snapshot = await _users.doc(uid).collection('catatan').doc(key).get();
     final data = snapshot.data();
@@ -156,6 +175,7 @@ class FirestoreService {
     return Note.fromMap(<String, dynamic>{...data, 'key': key});
   }
 
+  @override
   Future<void> saveNote(String uid, String key, String text) {
     if (key.trim().isEmpty) {
       throw ArgumentError.value(key, 'key', 'Key wajib diisi.');

@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/recipe.dart';
-import '../services/firestore_service.dart';
+import '../repositories/recipe_repository.dart';
 import '../utils/firestore_error_message.dart';
 
 class RecipeProvider extends ChangeNotifier {
-  RecipeProvider(this._service);
+  RecipeProvider(this._repository);
 
-  final FirestoreService _service;
+  final RecipeRepository _repository;
 
   String? _uid;
   List<Recipe> _communityRecipes = const <Recipe>[];
@@ -34,7 +34,7 @@ class RecipeProvider extends ChangeNotifier {
 
   Future<bool> loadCommunityRecipes({int limit = 20}) async {
     return _run(() async {
-      _communityRecipes = await _service.getCommunityRecipes(limit: limit);
+      _communityRecipes = await _repository.getCommunityRecipes(limit: limit);
     });
   }
 
@@ -43,7 +43,7 @@ class RecipeProvider extends ChangeNotifier {
     if (uid == null) return _fail('Anda belum masuk ke akun.');
 
     return _run(() async {
-      _myRecipes = await _service.getMyRecipes(uid);
+      _myRecipes = await _repository.getMyRecipes(uid);
     });
   }
 
@@ -53,7 +53,7 @@ class RecipeProvider extends ChangeNotifier {
 
     final prepared = recipe.copyWith(source: RecipeSource.user, ownerId: uid);
     return _run(() async {
-      final id = await _service.createRecipe(prepared);
+      final id = await _repository.saveRecipe(prepared);
       final saved = prepared.copyWith(id: id);
       _myRecipes = <Recipe>[saved, ..._myRecipes];
       _communityRecipes = <Recipe>[saved, ..._communityRecipes];
@@ -68,7 +68,7 @@ class RecipeProvider extends ChangeNotifier {
     }
 
     return _run(() async {
-      await _service.updateRecipe(recipe);
+      await _repository.updateRecipe(recipe);
       _myRecipes = _replaceById(_myRecipes, recipe);
       _communityRecipes = _replaceById(_communityRecipes, recipe);
     });
@@ -79,7 +79,7 @@ class RecipeProvider extends ChangeNotifier {
     if (uid == null) return _fail('Anda belum masuk ke akun.');
 
     return _run(() async {
-      await _service.deleteRecipe(id);
+      await _repository.deleteRecipe(id);
       _myRecipes = _withoutId(_myRecipes, id);
       _communityRecipes = _withoutId(_communityRecipes, id);
     });

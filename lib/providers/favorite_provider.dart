@@ -2,13 +2,13 @@ import 'package:flutter/foundation.dart';
 
 import '../models/favorite_item.dart';
 import '../models/recipe.dart';
-import '../services/firestore_service.dart';
+import '../repositories/favorite_repository.dart';
 import '../utils/firestore_error_message.dart';
 
 class FavoriteProvider extends ChangeNotifier {
-  FavoriteProvider(this._service);
+  FavoriteProvider(this._repository);
 
-  final FirestoreService _service;
+  final FavoriteRepository _repository;
 
   String? _uid;
   List<FavoriteItem> _favorites = const <FavoriteItem>[];
@@ -36,7 +36,7 @@ class FavoriteProvider extends ChangeNotifier {
     if (uid == null) return _fail('Anda belum masuk ke akun.');
 
     return _run(() async {
-      _favorites = await _service.getFavorites(uid);
+      _favorites = await _repository.getFavorites(uid);
     });
   }
 
@@ -48,13 +48,13 @@ class FavoriteProvider extends ChangeNotifier {
     final existing = _favorites.any((item) => item.key == key);
     return _run(() async {
       if (existing) {
-        await _service.removeFavorite(uid, key);
+        await _repository.removeFavorite(uid, key);
         _favorites = _favorites
             .where((item) => item.key != key)
             .toList(growable: false);
       } else {
         final item = FavoriteItem.fromRecipe(recipe);
-        await _service.saveFavorite(uid, item);
+        await _repository.saveFavorite(uid, item);
         _favorites = <FavoriteItem>[item, ..._favorites];
       }
     });
@@ -65,7 +65,7 @@ class FavoriteProvider extends ChangeNotifier {
     if (uid == null) return _fail('Anda belum masuk ke akun.');
 
     return _run(() async {
-      await _service.removeFavorite(uid, key);
+      await _repository.removeFavorite(uid, key);
       _favorites = _favorites
           .where((item) => item.key != key)
           .toList(growable: false);

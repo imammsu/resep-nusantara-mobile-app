@@ -47,10 +47,14 @@ ke satu grup bernama `Bahan`.
 
 ```dart
 Future<List<Category>> getCategories();
-Future<List<Recipe>> getAllApiRecipes();
-Future<Recipe> getApiRecipeDetail(String slug);
-Future<List<Recipe>> getCommunityRecipes({int limit = 20});
-Future<List<Recipe>> getMyRecipes(String uid);
+Future<List<Recipe>> getAllApiRecipes({bool refresh = false});
+Future<Recipe> getApiRecipeDetail(String slug, {bool refresh = false});
+Future<List<Recipe>> getCommunityRecipes({
+  int limit = 20,
+  bool refresh = false,
+});
+Future<List<Recipe>> getMyRecipes(String uid, {bool refresh = false});
+Future<List<Recipe>> getExploreRecipes({bool refresh = false});
 Future<String> saveRecipe(Recipe recipe);
 Future<void> updateRecipe(Recipe recipe);
 Future<void> deleteRecipe(String id);
@@ -66,3 +70,10 @@ UI tidak memanggil service atau repository secara langsung. Alurnya:
 ```text
 UI → Provider → Repository → Service
 ```
+
+## Cache dan fallback
+
+SQLite menggunakan key-value cache melalui tabel `cache_entries`. Repository
+membaca cache terlebih dahulu, menyegarkan dari API/Firestore saat diminta, dan
+menggunakan seed JSON bila daftar resep API tidak memiliki cache serta API
+sedang gagal.

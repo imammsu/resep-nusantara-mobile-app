@@ -9,9 +9,14 @@ import 'providers/auth_provider.dart';
 import 'providers/favorite_provider.dart';
 import 'providers/note_provider.dart';
 import 'providers/recipe_provider.dart';
+import 'repositories/data_sources.dart';
+import 'repositories/favorite_repository.dart';
+import 'repositories/note_repository.dart';
+import 'repositories/recipe_repository.dart';
 import 'services/auth_service.dart';
 import 'services/firestore_service.dart';
 import 'services/local_db_service.dart';
+import 'services/recipe_api_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,27 +40,56 @@ class ResepNusantaraApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         Provider<LocalDbService>.value(value: localDb),
+        Provider<RecipeRemoteDataSource>(create: (_) => RecipeApiService()),
+        Provider<CommunityDataSource>(create: (_) => FirestoreService()),
+        Provider<RecipeRepository>(
+          create: (context) => RecipeRepository(
+            api: context.read<RecipeRemoteDataSource>(),
+            firestore: context.read<CommunityDataSource>(),
+            cache: localDb,
+          ),
+        ),
+        Provider<FavoriteRepository>(
+          create: (context) => FavoriteRepository(
+            firestore: context.read<CommunityDataSource>(),
+            cache: localDb,
+          ),
+        ),
+        Provider<NoteRepository>(
+          create: (context) =>
+              NoteRepository(firestore: context.read<CommunityDataSource>()),
+        ),
         ChangeNotifierProvider(create: (_) => AuthProvider(AuthService())),
         ChangeNotifierProxyProvider<AuthProvider, RecipeProvider>(
-          create: (_) => RecipeProvider(FirestoreService()),
+          create: (context) => RecipeProvider(context.read<RecipeRepository>()),
           update: (_, auth, provider) {
-            final value = provider ?? RecipeProvider(FirestoreService());
+            final value = provider;
+            if (value == null) {
+              throw StateError('RecipeProvider belum tersedia.');
+            }
             value.setUid(auth.user?.uid);
             return value;
           },
         ),
         ChangeNotifierProxyProvider<AuthProvider, FavoriteProvider>(
-          create: (_) => FavoriteProvider(FirestoreService()),
+          create: (context) =>
+              FavoriteProvider(context.read<FavoriteRepository>()),
           update: (_, auth, provider) {
-            final value = provider ?? FavoriteProvider(FirestoreService());
+            final value = provider;
+            if (value == null) {
+              throw StateError('FavoriteProvider belum tersedia.');
+            }
             value.setUid(auth.user?.uid);
             return value;
           },
         ),
         ChangeNotifierProxyProvider<AuthProvider, NoteProvider>(
-          create: (_) => NoteProvider(FirestoreService()),
+          create: (context) => NoteProvider(context.read<NoteRepository>()),
           update: (_, auth, provider) {
-            final value = provider ?? NoteProvider(FirestoreService());
+            final value = provider;
+            if (value == null) {
+              throw StateError('NoteProvider belum tersedia.');
+            }
             value.setUid(auth.user?.uid);
             return value;
           },

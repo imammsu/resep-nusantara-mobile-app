@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 
 import '../models/note.dart';
-import '../services/firestore_service.dart';
+import '../repositories/note_repository.dart';
 import '../utils/firestore_error_message.dart';
 
 class NoteProvider extends ChangeNotifier {
-  NoteProvider(this._service);
+  NoteProvider(this._repository);
 
-  final FirestoreService _service;
+  final NoteRepository _repository;
 
   String? _uid;
   final Map<String, Note?> _notes = <String, Note?>{};
@@ -37,7 +37,7 @@ class NoteProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
-      final note = await _service.getNote(uid, key);
+      final note = await _repository.getNote(uid, key);
       _notes[key] = note;
       return note;
     } catch (error) {
@@ -57,7 +57,7 @@ class NoteProvider extends ChangeNotifier {
     _errorMessage = null;
     notifyListeners();
     try {
-      await _service.saveNote(uid, key, text);
+      await _repository.saveNote(uid, key, text);
       _notes[key] = Note(key: key, text: text, updatedAt: DateTime.now());
       return true;
     } catch (error) {

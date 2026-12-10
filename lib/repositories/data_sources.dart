@@ -1,0 +1,51 @@
+import '../models/category.dart';
+import '../models/favorite_item.dart';
+import '../models/note.dart';
+import '../models/recipe.dart';
+import '../models/user_profile.dart';
+
+abstract interface class RecipeRemoteDataSource {
+  Future<List<Category>> fetchCategories();
+
+  Future<List<Recipe>> fetchAllRecipes();
+
+  Future<Recipe> fetchRecipeDetail(String slug);
+}
+
+abstract interface class CommunityDataSource {
+  Future<List<Recipe>> getCommunityRecipes({int limit = 20});
+
+  Future<List<Recipe>> getMyRecipes(String uid);
+
+  Future<Recipe?> getCommunityRecipe(String id);
+
+  Future<String> createRecipe(Recipe recipe);
+
+  Future<void> updateRecipe(Recipe recipe);
+
+  Future<void> deleteRecipe(String recipeId);
+
+  Future<List<FavoriteItem>> getFavorites(String uid);
+
+  Future<void> saveFavorite(String uid, FavoriteItem item);
+
+  Future<void> removeFavorite(String uid, String key);
+
+  Future<Note?> getNote(String uid, String key);
+
+  Future<void> saveNote(String uid, String key, String text);
+
+  Future<UserProfile?> getProfile(String uid);
+}
+
+abstract interface class CacheDataSource {
+  Future<void> putJson({
+    required String key,
+    required String type,
+    required Object? payload,
+  });
+
+  Future<Object?> getJson(String key);
+
+  Future<void> delete(String key);
+}

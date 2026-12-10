@@ -1,0 +1,202 @@
+[
+  {
+    "source": "api",
+    "id": "rendang-daging-khas-minang",
+    "slug": "rendang-daging-khas-minang",
+    "name": "Rendang Daging Khas Minang",
+    "origin": "Sumatera Barat",
+    "categorySlug": "daging-sapi-kambing",
+    "categoryName": "Daging Sapi & Kambing",
+    "difficulty": "HARD",
+    "spicinessLevel": 2,
+    "prepTimeMinutes": 30,
+    "cookTimeMinutes": 300,
+    "servings": 4,
+    "ingredients": [
+      {"name": "Daging sapi", "amount": 500, "unit": "gram"}
+    ],
+    "steps": [
+      {"stepNumber": 1, "title": "Masak", "instruction": "Masak semua bahan hingga matang."}
+    ]
+  },
+  {
+    "source": "api",
+    "id": "gudeg-jogja",
+    "slug": "gudeg-jogja",
+    "name": "Gudeg Jogja",
+    "origin": "Yogyakarta",
+    "categorySlug": "lauk-utama-nusantara",
+    "categoryName": "Lauk Utama Nusantara",
+    "difficulty": "MEDIUM",
+    "spicinessLevel": 0,
+    "prepTimeMinutes": 20,
+    "cookTimeMinutes": 180,
+    "servings": 4,
+    "ingredients": [
+      {"name": "Nangka muda", "amount": 500, "unit": "gram"}
+    ],
+    "steps": [
+      {"stepNumber": 1, "title": "Rebus", "instruction": "Rebus nangka bersama bumbu hingga empuk."}
+    ]
+  },
+  {
+    "source": "api",
+    "id": "pempek-palembang",
+    "slug": "pempek-palembang",
+    "name": "Pempek Palembang",
+    "origin": "Sumatera Selatan",
+    "categorySlug": "ikan-seafood",
+    "categoryName": "Ikan & Seafood",
+    "difficulty": "MEDIUM",
+    "spicinessLevel": 1,
+    "prepTimeMinutes": 45,
+    "cookTimeMinutes": 30,
+    "servings": 5,
+    "ingredients": [
+      {"name": "Ikan tenggiri", "amount": 500, "unit": "gram"}
+    ],
+    "steps": [
+      {"stepNumber": 1, "title": "Bentuk", "instruction": "Campur adonan, bentuk, lalu rebus hingga matang."}
+    ]
+  },
+  {
+    "source": "api",
+    "id": "soto-ayam-kuning",
+    "slug": "soto-ayam-kuning",
+    "name": "Soto Ayam Kuning",
+    "origin": "Jawa",
+    "categorySlug": "sup-soto",
+    "categoryName": "Sup & Soto",
+    "difficulty": "EASY",
+    "spicinessLevel": 1,
+    "prepTimeMinutes": 20,
+    "cookTimeMinutes": 45,
+    "servings": 4,
+    "ingredients": [
+      {"name": "Ayam", "amount": 1, "unit": "ekor"}
+    ],
+    "steps": [
+      {"stepNumber": 1, "title": "Rebus", "instruction": "Rebus ayam dan bumbu hingga kuah harum."}
+    ]
+  },
+  {
+    "source": "api",
+    "id": "rawon-jawa-timur",
+    "slug": "rawon-jawa-timur",
+    "name": "Rawon Jawa Timur",
+    "origin": "Jawa Timur",
+    "categorySlug": "sup-soto",
+    "categoryName": "Sup & Soto",
+    "difficulty": "MEDIUM",
+    "spicinessLevel": 1,
+    "prepTimeMinutes": 30,
+    "cookTimeMinutes": 120,
+    "servings": 4,
+    "ingredients": [
+      {"name": "Daging sapi", "amount": 500, "unit": "gram"}
+    ],
+    "steps": [
+      {"stepNumber": 1, "title": "Masak", "instruction": "Masak daging bersama kluwek dan bumbu hingga empuk."}
+    ]
+  },
+  {
+    "source": "api",
+    "id": "ayam-betutu-bali",
+    "slug": "ayam-betutu-bali",
+    "name": "Ayam Betutu Bali",
+    "origin": "Bali",
+    "categorySlug": "ayam-unggas",
+    "categoryName": "Ayam & Unggas",
+    "difficulty": "HARD",
+    "spicinessLevel": 3,
+    "prepTimeMinutes": 40,
+    "cookTimeMinutes": 150,
+    "servings": 4,
+    "ingredients": [
+      {"name": "Ayam", "amount": 1, "unit": "ekor"}
+    ],
+    "steps": [
+      {"stepNumber": 1, "title": "Panggang", "instruction": "Balur ayam dengan bumbu lalu masak hingga matang."}
+    ]
+  },
+  {
+    "source": "api",
+    "id": "coto-makassar",
+    "slug": "coto-makassar",
+    "name": "Coto Makassar",
+    "origin": "Sulawesi Selatan",
+    "categorySlug": "sup-soto",
+    "categoryName": "Sup & Soto",
+    "difficulty": "MEDIUM",
+    "spicinessLevel": 2,
+    "prepTimeMinutes": 30,
+    "cookTimeMinutes": 120,
+    "servings": 5,
+    "ingredients": [
+      {"name": "Daging sapi", "amount": 500, "unit": "gram"}
+    ],
+    "steps": [
+      {"stepNumber": 1, "title": "Rebus", "instruction": "Rebus daging dan bumbu hingga kuah kaya rasa."}
+    ]
+  },
+  {
+    "source": "api",
+    "id": "papeda-kuah-kuning",
+    "slug": "papeda-kuah-kuning",
+    "name": "Papeda Kuah Kuning",
+    "origin": "Maluku",
+    "categorySlug": "ikan-seafood",
+    "categoryName": "Ikan & Seafood",
+    "difficulty": "MEDIUM",
+    "spicinessLevel": 2,
+    "prepTimeMinutes": 20,
+    "cookTimeMinutes": 40,
+    "servings": 4,
+    "ingredients": [
+      {"name": "Tepung sagu", "amount": 250, "unit": "gram"}
+    ],
+    "steps": [
+      {"stepNumber": 1, "title": "Aduk", "instruction": "Aduk sagu dengan air panas hingga menjadi papeda."}
+    ]
+  },
+  {
+    "source": "api",
+    "id": "nasi-liwet-sunda",
+    "slug": "nasi-liwet-sunda",
+    "name": "Nasi Liwet Sunda",
+    "origin": "Jawa Barat",
+    "categorySlug": "nasi-olahan-beras",
+    "categoryName": "Nasi & Olahan Beras",
+    "difficulty": "EASY",
+    "spicinessLevel": 1,
+    "prepTimeMinutes": 15,
+    "cookTimeMinutes": 45,
+    "servings": 4,
+    "ingredients": [
+      {"name": "Beras", "amount": 400, "unit": "gram"}
+    ],
+    "steps": [
+      {"stepNumber": 1, "title": "Masak nasi", "instruction": "Masak beras bersama bumbu hingga pulen."}
+    ]
+  },
+  {
+    "source": "api",
+    "id": "es-cendol",
+    "slug": "es-cendol",
+    "name": "Es Cendol",
+    "origin": "Jawa",
+    "categorySlug": "minuman-segar",
+    "categoryName": "Minuman Segar",
+    "difficulty": "EASY",
+    "spicinessLevel": 0,
+    "prepTimeMinutes": 20,
+    "cookTimeMinutes": 10,
+    "servings": 4,
+    "ingredients": [
+      {"name": "Cendol", "amount": 300, "unit": "gram"}
+    ],
+    "steps": [
+      {"stepNumber": 1, "title": "Sajikan", "instruction": "Susun cendol, santan, gula, dan es lalu sajikan."}
+    ]
+  }
+]

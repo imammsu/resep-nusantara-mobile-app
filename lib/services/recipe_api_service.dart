@@ -10,12 +10,13 @@ import '../models/category.dart';
 import '../models/model_parsers.dart';
 import '../models/recipe.dart';
 import '../models/recipe_page.dart';
+import '../repositories/data_sources.dart';
 
 /// REST client for api-resep-masakan.
 ///
 /// This service only handles HTTP and API-to-model conversion. Caching,
 /// Firestore, and Provider state belong to higher layers.
-class RecipeApiService {
+class RecipeApiService implements RecipeRemoteDataSource {
   RecipeApiService({http.Client? client, Duration? timeout})
     : _client = client ?? http.Client(),
       _timeout = timeout ?? ApiConfig.timeout;
@@ -23,6 +24,7 @@ class RecipeApiService {
   final http.Client _client;
   final Duration _timeout;
 
+  @override
   Future<List<Category>> fetchCategories() async {
     final body = await _getJson(_buildUri(ApiConfig.categoriesPath));
     final data = _requireMapList(body['data'], 'categories');
@@ -77,6 +79,7 @@ class RecipeApiService {
   }
 
   /// Fetches all API recipes by following the API pagination metadata.
+  @override
   Future<List<Recipe>> fetchAllRecipes() async {
     final recipes = <Recipe>[];
     var page = 1;
@@ -107,6 +110,7 @@ class RecipeApiService {
     return List<Recipe>.unmodifiable(recipes);
   }
 
+  @override
   Future<Recipe> fetchRecipeDetail(String slug) async {
     final normalizedSlug = slug.trim();
     if (normalizedSlug.isEmpty) {

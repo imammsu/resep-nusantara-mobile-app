@@ -4,8 +4,9 @@ import 'package:path/path.dart' as path;
 import 'package:sqflite/sqflite.dart' as sqflite;
 
 import '../exceptions/local_db_exception.dart';
+import '../repositories/data_sources.dart';
 
-class LocalDbService {
+class LocalDbService implements CacheDataSource {
   LocalDbService({
     sqflite.DatabaseFactory? databaseFactory,
     this._databaseName = 'resep_nusantara.db',
@@ -50,6 +51,7 @@ class LocalDbService {
     }
   }
 
+  @override
   Future<void> putJson({
     required String key,
     required String type,
@@ -83,6 +85,7 @@ class LocalDbService {
     }
   }
 
+  @override
   Future<Object?> getJson(String key) async {
     final payload = await get(key);
     if (payload == null) return null;
@@ -96,6 +99,7 @@ class LocalDbService {
     }
   }
 
+  @override
   Future<void> delete(String key) async {
     _validateKey(key);
     try {
