@@ -30,29 +30,28 @@ class AppTheme {
   );
 
   static ThemeData get light {
-    final colors = ColorScheme.fromSeed(
-      seedColor: primary,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: primary,
-      onPrimary: Colors.white,
-      primaryContainer: primaryContainer,
-      onPrimaryContainer: const Color(0xFFEBA8B5),
-      secondary: secondary,
-      onSecondary: Colors.white,
-      secondaryContainer: secondaryContainer,
-      onSecondaryContainer: const Color(0xFF714800),
-      tertiary: tertiary,
-      onTertiary: Colors.white,
-      background: background,
-      onBackground: onSurface,
-      surface: background,
-      onSurface: onSurface,
-      surfaceContainerLowest: surface,
-      surfaceContainerLow: surfaceContainer,
-      outline: const Color(0xFF837375),
-      outlineVariant: outline,
-    );
+    final colors =
+        ColorScheme.fromSeed(
+          seedColor: primary,
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: primary,
+          onPrimary: Colors.white,
+          primaryContainer: primaryContainer,
+          onPrimaryContainer: const Color(0xFFEBA8B5),
+          secondary: secondary,
+          onSecondary: Colors.white,
+          secondaryContainer: secondaryContainer,
+          onSecondaryContainer: const Color(0xFF714800),
+          tertiary: tertiary,
+          onTertiary: Colors.white,
+          surface: background,
+          onSurface: onSurface,
+          surfaceContainerLowest: surface,
+          surfaceContainerLow: surfaceContainer,
+          outline: const Color(0xFF837375),
+          outlineVariant: outline,
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -123,19 +122,20 @@ class AppTheme {
   }
 
   static ThemeData get dark {
-    final colors = ColorScheme.fromSeed(
-      seedColor: const Color(0xFFF9B4C2),
-      brightness: Brightness.dark,
-    ).copyWith(
-      primary: const Color(0xFFF9B4C2),
-      onPrimary: const Color(0xFF4F222E),
-      primaryContainer: primaryContainer,
-      secondary: const Color(0xFFFFB958),
-      tertiary: const Color(0xFFA5D1AA),
-      surface: const Color(0xFF131314),
-      onSurface: const Color(0xFFE4E2E3),
-      outlineVariant: const Color(0xFF514346),
-    );
+    final colors =
+        ColorScheme.fromSeed(
+          seedColor: const Color(0xFFF9B4C2),
+          brightness: Brightness.dark,
+        ).copyWith(
+          primary: const Color(0xFFF9B4C2),
+          onPrimary: const Color(0xFF4F222E),
+          primaryContainer: primaryContainer,
+          secondary: const Color(0xFFFFB958),
+          tertiary: const Color(0xFFA5D1AA),
+          surface: const Color(0xFF131314),
+          onSurface: const Color(0xFFE4E2E3),
+          outlineVariant: const Color(0xFF514346),
+        );
     return ThemeData(
       useMaterial3: true,
       colorScheme: colors,
