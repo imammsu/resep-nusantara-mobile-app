@@ -10,6 +10,7 @@ import '../models/recipe_filter.dart';
 import '../providers/auth_provider.dart';
 import '../providers/favorite_provider.dart';
 import '../providers/recipe_provider.dart';
+import 'recipe_detail_screen.dart';
 import '../providers/theme_provider.dart';
 
 class ExploreScreen extends StatefulWidget {
@@ -555,14 +556,20 @@ class _RecipeCard extends StatelessWidget {
         ? const Color(0xFFC62828)
         : colors.tertiary;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLowest,
+    return Material(
+      color: colors.surfaceContainerLowest,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: colors.outlineVariant),
+        side: BorderSide(color: colors.outlineVariant),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(23),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push<void>(
+          MaterialPageRoute<void>(
+            builder: (_) => RecipeDetailScreen(recipe: recipe),
+          ),
+        ),
+        borderRadius: BorderRadius.circular(24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
