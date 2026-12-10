@@ -11,20 +11,30 @@ import 'providers/note_provider.dart';
 import 'providers/recipe_provider.dart';
 import 'services/auth_service.dart';
 import 'services/firestore_service.dart';
+import 'services/local_db_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  final localDb = LocalDbService();
+  try {
+    await localDb.init();
+  } catch (error) {
+    debugPrint('Cache lokal tidak tersedia: $error');
+  }
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const ResepNusantaraApp());
+  runApp(ResepNusantaraApp(localDb: localDb));
 }
 
 class ResepNusantaraApp extends StatelessWidget {
-  const ResepNusantaraApp({super.key});
+  const ResepNusantaraApp({required this.localDb, super.key});
+
+  final LocalDbService localDb;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider<LocalDbService>.value(value: localDb),
         ChangeNotifierProvider(create: (_) => AuthProvider(AuthService())),
         ChangeNotifierProxyProvider<AuthProvider, RecipeProvider>(
           create: (_) => RecipeProvider(FirestoreService()),
