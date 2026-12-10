@@ -36,20 +36,24 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       body: IndexedStack(index: _index, children: _screens),
-      floatingActionButton: Transform.translate(
-        offset: const Offset(0, 16),
-        child: FloatingActionButton(
-          onPressed: _addRecipe,
-          tooltip: 'Tambah resep',
-          backgroundColor: colors.primary,
-          foregroundColor: colors.onPrimary,
-          elevation: 4,
-          shape: const CircleBorder(),
-          child: const Icon(Icons.add),
-        ),
-      ),
+      floatingActionButton: keyboardVisible
+          ? null
+          : Transform.translate(
+              offset: const Offset(0, 16),
+              child: FloatingActionButton(
+                onPressed: _addRecipe,
+                tooltip: 'Tambah resep',
+                backgroundColor: colors.primary,
+                foregroundColor: colors.onPrimary,
+                elevation: 4,
+                shape: const CircleBorder(),
+                child: const Icon(Icons.add),
+              ),
+            ),
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
       bottomNavigationBar: SafeArea(
         top: false,

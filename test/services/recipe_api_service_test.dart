@@ -39,7 +39,7 @@ void main() {
       final service = RecipeApiService(
         client: MockClient((request) async {
           expect(request.url.queryParameters['scope'], ApiConfig.scope);
-          expect(request.url.queryParameters['limit'], '100');
+          expect(request.url.queryParameters['limit'], '12');
           expect(request.url.queryParameters['page'], '1');
           return _response(<String, dynamic>{
             'success': true,

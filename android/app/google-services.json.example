@@ -12,10 +12,9 @@
           "package_name": "com.kelompok3.resep_nusantara"
         }
       },
-      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyBrmnJ7TGGcyr82FqAiYWNb_6dhTY8tu5o"
+          "current_key": "GANTI_DENGAN_FIREBASE_API_KEY"
         }
       ],
       "services": {

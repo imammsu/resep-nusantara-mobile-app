@@ -40,6 +40,7 @@ class RecipeApiService implements RecipeRemoteDataSource {
     return categories.map((category) => category.name).toList(growable: false);
   }
 
+  @override
   Future<RecipePage<Recipe>> fetchRecipesPage({
     int page = 1,
     int limit = ApiConfig.pageSize,

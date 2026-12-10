@@ -74,9 +74,11 @@ class _LoginScreenState extends State<LoginScreen> {
     final auth = context.read<AuthProvider>();
     final ok = await auth.resetPassword(email);
     if (!mounted) return;
-    _showMessage(ok
-        ? 'Jika email terdaftar, tautan reset telah dikirim. Cek juga folder spam.'
-        : (auth.errorMessage ?? 'Gagal mengirim tautan reset.'));
+    _showMessage(
+      ok
+          ? 'Jika email terdaftar, tautan reset telah dikirim. Cek juga folder spam.'
+          : (auth.errorMessage ?? 'Gagal mengirim tautan reset.'),
+    );
   }
 
   @override
@@ -131,7 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                   autofillHints: const [AutofillHints.email],
                                   validator: Validators.email,
                                   decoration: const InputDecoration(
-                                    hintText: 'nama@email.com',
+                                    hintText: 'rina.kusuma@kampus.ac.id',
                                     prefixIcon: Icon(Icons.mail_outline),
                                   ),
                                 ),
@@ -142,8 +144,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                       child: _FieldLabel('Kata Sandi'),
                                     ),
                                     TextButton(
-                                      onPressed:
-                                          isLoading ? null : _showResetDialog,
+                                      onPressed: isLoading
+                                          ? null
+                                          : _showResetDialog,
                                       style: TextButton.styleFrom(
                                         minimumSize: Size.zero,
                                         padding: const EdgeInsets.symmetric(
@@ -162,14 +165,13 @@ class _LoginScreenState extends State<LoginScreen> {
                                   controller: _password,
                                   obscureText: _obscure,
                                   textInputAction: TextInputAction.done,
-                                  autofillHints: const [
-                                    AutofillHints.password,
-                                  ],
+                                  autofillHints: const [AutofillHints.password],
                                   validator: Validators.password,
-                                  onFieldSubmitted:
-                                      isLoading ? null : (_) => _submit(),
+                                  onFieldSubmitted: isLoading
+                                      ? null
+                                      : (_) => _submit(),
                                   decoration: InputDecoration(
-                                    hintText: 'Kata sandi',
+                                    hintText: '••••••••',
                                     prefixIcon: const Icon(Icons.lock_outline),
                                     suffixIcon: IconButton(
                                       tooltip: _obscure
@@ -180,9 +182,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                             ? Icons.visibility_outlined
                                             : Icons.visibility_off_outlined,
                                       ),
-                                      onPressed: () => setState(
-                                        () => _obscure = !_obscure,
-                                      ),
+                                      onPressed: () =>
+                                          setState(() => _obscure = !_obscure),
                                     ),
                                   ),
                                 ),
@@ -199,18 +200,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                           ),
                                         )
                                       : const Text('Masuk'),
-                                ),
-                                const SizedBox(height: 16),
-                                const _OrDivider(),
-                                const SizedBox(height: 16),
-                                OutlinedButton.icon(
-                                  onPressed: isLoading
-                                      ? null
-                                      : () => _showMessage(
-                                          'Masuk dengan Google belum tersedia.',
-                                        ),
-                                  icon: const _GoogleMark(),
-                                  label: const Text('Masuk dengan Google'),
                                 ),
                               ],
                             ),
@@ -237,10 +226,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   TextButton(
                     onPressed: isLoading
                         ? null
-                        : () => Navigator.pushNamed(
-                              context,
-                              AppRoutes.register,
-                            ),
+                        : () =>
+                              Navigator.pushNamed(context, AppRoutes.register),
                     style: TextButton.styleFrom(
                       minimumSize: Size.zero,
                       padding: const EdgeInsets.symmetric(
@@ -268,44 +255,6 @@ class _FieldLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text(
-      text,
-      style: Theme.of(context).textTheme.labelLarge,
-    );
-  }
-}
-
-class _OrDivider extends StatelessWidget {
-  const _OrDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.outlineVariant;
-    return Row(
-      children: [
-        Expanded(child: Divider(color: color)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text('atau', style: Theme.of(context).textTheme.bodySmall),
-        ),
-        Expanded(child: Divider(color: color)),
-      ],
-    );
-  }
-}
-
-class _GoogleMark extends StatelessWidget {
-  const _GoogleMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return const Text(
-      'G',
-      style: TextStyle(
-        color: Color(0xFF4285F4),
-        fontSize: 18,
-        fontWeight: FontWeight.w700,
-      ),
-    );
+    return Text(text, style: Theme.of(context).textTheme.labelLarge);
   }
 }

@@ -103,6 +103,31 @@ class FakeRecipeApi implements RecipeRemoteDataSource {
   }
 
   @override
+  Future<RecipePage<Recipe>> fetchRecipesPage({
+    int page = 1,
+    int limit = 12,
+  }) async {
+    final items = page == 1
+        ? const <Recipe>[
+            Recipe(
+              source: RecipeSource.api,
+              id: 'api-recipe',
+              name: 'Resep API',
+              origin: 'Jawa',
+            ),
+          ]
+        : const <Recipe>[];
+    return RecipePage<Recipe>(
+      items: items,
+      currentPage: page,
+      totalItems: 1,
+      totalPages: 1,
+      hasNextPage: false,
+      hasPreviousPage: page > 1,
+    );
+  }
+
+  @override
   Future<Recipe> fetchRecipeDetail(String slug) async {
     return const Recipe(
       source: RecipeSource.api,
