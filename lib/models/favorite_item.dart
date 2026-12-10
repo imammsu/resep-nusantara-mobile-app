@@ -11,6 +11,12 @@ class FavoriteItem {
     this.imageUrl,
     this.origin,
     this.ownerName,
+    this.prepTimeMinutes,
+    this.cookTimeMinutes,
+    this.servings,
+    this.difficulty,
+    this.spicinessLevel,
+    this.calories,
   });
 
   final String key;
@@ -21,6 +27,12 @@ class FavoriteItem {
   final String? origin;
   final String? ownerName;
   final DateTime? savedAt;
+  final int? prepTimeMinutes;
+  final int? cookTimeMinutes;
+  final int? servings;
+  final RecipeDifficulty? difficulty;
+  final int? spicinessLevel;
+  final double? calories;
 
   factory FavoriteItem.fromJson(Map<String, dynamic> json) =>
       FavoriteItem.fromMap(json);
@@ -37,6 +49,16 @@ class FavoriteItem {
       origin: stringOrNull(map['origin']),
       ownerName: stringOrNull(map['ownerName'] ?? map['owner_name']),
       savedAt: dateTimeOrNull(map['savedAt'] ?? map['saved_at']),
+      prepTimeMinutes: intOrNull(
+        map['prepTimeMinutes'] ?? map['prep_time_minutes'],
+      ),
+      cookTimeMinutes: intOrNull(
+        map['cookTimeMinutes'] ?? map['cook_time_minutes'],
+      ),
+      servings: intOrNull(map['servings']),
+      difficulty: RecipeDifficultyCode.fromCode(map['difficulty']),
+      spicinessLevel: intOrNull(map['spicinessLevel'] ?? map['spiciness_level']),
+      calories: doubleOrNull(map['calories']),
     );
   }
 
@@ -50,6 +72,12 @@ class FavoriteItem {
       origin: recipe.origin,
       ownerName: recipe.ownerName,
       savedAt: savedAt ?? DateTime.now(),
+      prepTimeMinutes: recipe.prepTimeMinutes,
+      cookTimeMinutes: recipe.cookTimeMinutes,
+      servings: recipe.servings,
+      difficulty: recipe.difficulty,
+      spicinessLevel: recipe.spicinessLevel,
+      calories: recipe.nutrition?.calories,
     );
   }
 
@@ -63,6 +91,12 @@ class FavoriteItem {
       'origin': origin,
       'ownerName': ownerName,
       'savedAt': savedAt,
+      'prepTimeMinutes': prepTimeMinutes,
+      'cookTimeMinutes': cookTimeMinutes,
+      'servings': servings,
+      'difficulty': difficulty?.name,
+      'spicinessLevel': spicinessLevel,
+      'calories': calories,
     };
   }
 
