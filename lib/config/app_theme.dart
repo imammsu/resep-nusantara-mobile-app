@@ -164,6 +164,42 @@ class AppTheme {
           fontSize: 14,
         ),
       ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size.fromHeight(48),
+          foregroundColor: colors.onPrimary,
+          shape: const StadiumBorder(),
+          textStyle: _body.copyWith(
+            color: colors.onPrimary,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size.fromHeight(46),
+          foregroundColor: colors.onSurface,
+          backgroundColor: const Color(0xFF232021),
+          side: BorderSide(color: colors.outlineVariant),
+          shape: const StadiumBorder(),
+          textStyle: _body.copyWith(
+            color: colors.onSurface,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          foregroundColor: colors.primary,
+          textStyle: _body.copyWith(
+            color: colors.primary,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+      ),
     );
   }
 }

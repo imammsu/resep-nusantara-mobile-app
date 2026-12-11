@@ -9,10 +9,18 @@ class ThemeProvider extends ChangeNotifier {
 
   bool _isDark = false;
   bool _initialized = false;
+  double _recipeTextScale = 1;
 
   bool get isDark => _isDark;
   bool get initialized => _initialized;
   ThemeMode get themeMode => _isDark ? ThemeMode.dark : ThemeMode.light;
+  double get recipeTextScale => _recipeTextScale;
+
+  void setRecipeTextScale(double scale) {
+    if (_recipeTextScale == scale) return;
+    _recipeTextScale = scale.clamp(0.9, 1.15).toDouble();
+    notifyListeners();
+  }
 
   Future<void> load() async {
     if (_initialized) return;

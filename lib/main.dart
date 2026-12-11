@@ -116,6 +116,7 @@ class ResepNusantaraApp extends StatelessWidget {
           themeMode: theme.themeMode,
           initialRoute: AppRoutes.gate,
           routes: AppRoutes.routes,
+          onGenerateRoute: AppRoutes.onGenerateRoute,
         ),
       ),
     );

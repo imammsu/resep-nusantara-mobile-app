@@ -41,6 +41,14 @@ abstract interface class CommunityDataSource {
   Future<UserProfile?> getProfile(String uid);
 }
 
+abstract interface class PersonalNotesDataSource {
+  Future<List<Note>> getNotes(String uid);
+
+  Future<void> saveNoteEntry(String uid, Note note);
+
+  Future<void> deleteNote(String uid, String key);
+}
+
 abstract interface class CacheDataSource {
   Future<void> putJson({
     required String key,
@@ -51,4 +59,8 @@ abstract interface class CacheDataSource {
   Future<Object?> getJson(String key);
 
   Future<void> delete(String key);
+}
+
+abstract interface class CacheClearDataSource {
+  Future<void> clearAll();
 }

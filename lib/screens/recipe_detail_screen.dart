@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../config/routes.dart';
 import '../models/ingredient.dart';
 import '../models/recipe.dart';
 import '../models/recipe_step.dart';
 import '../providers/favorite_provider.dart';
 import '../providers/note_provider.dart';
 import '../providers/recipe_provider.dart';
-import 'cooking_mode_screen.dart';
+import '../providers/theme_provider.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
   const RecipeDetailScreen({required this.recipe, super.key});
@@ -90,6 +91,12 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
   }
 
   Future<void> _saveNote() async {
+    if (_noteController.text.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Tulis catatan terlebih dahulu.')),
+      );
+      return;
+    }
     setState(() => _savingNote = true);
     final provider = context.read<NoteProvider>();
     final saved = await provider.saveNote(
@@ -114,10 +121,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
   }
 
   void _startCooking() {
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => CookingModeScreen(recipe: _recipe),
-      ),
+    Navigator.of(context).pushNamed<void>(
+      AppRoutes.cookingMode,
+      arguments: _recipe,
     );
   }
 
@@ -125,6 +131,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final recipeTextScale = context.watch<ThemeProvider>().recipeTextScale;
     final totalMinutes = _totalMinutes(_recipe);
 
     return Scaffold(
@@ -151,7 +158,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-                child: _buildSelectedTab(colors, textTheme),
+                child: _activeTab == 0 || _activeTab == 1
+                    ? MediaQuery(
+                        data: MediaQuery.of(context).copyWith(
+                          textScaler: TextScaler.linear(recipeTextScale),
+                        ),
+                        child: _buildSelectedTab(colors, textTheme),
+                      )
+                    : _buildSelectedTab(colors, textTheme),
               ),
             ),
             SafeArea(

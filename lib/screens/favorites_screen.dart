@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../config/routes.dart';
 import '../models/favorite_item.dart';
 import '../models/recipe.dart';
 import '../providers/favorite_provider.dart';
 import '../providers/recipe_provider.dart';
-import 'recipe_detail_screen.dart';
 
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
@@ -211,10 +211,9 @@ class _FavoriteRecipeCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => Navigator.of(context).push<void>(
-          MaterialPageRoute<void>(
-            builder: (_) => RecipeDetailScreen(recipe: _detailRecipe),
-          ),
+        onTap: () => Navigator.of(context).pushNamed<void>(
+          AppRoutes.recipeDetail,
+          arguments: _detailRecipe,
         ),
         child: Padding(
           padding: const EdgeInsets.all(10),

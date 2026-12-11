@@ -261,6 +261,22 @@ class RecipeProvider extends ChangeNotifier {
     }
   }
 
+  Future<bool> clearLocalCache() async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+    try {
+      await _repository.clearLocalCache();
+      return true;
+    } catch (error) {
+      _errorMessage = firestoreErrorMessage(error);
+      return false;
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
   Future<Recipe?> loadDetail({
     required RecipeSource source,
     required String id,

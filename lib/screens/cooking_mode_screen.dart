@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../config/app_theme.dart';
+import '../config/routes.dart';
+import '../models/ingredient.dart';
+import '../models/ingredient_group.dart';
 import '../models/recipe.dart';
 import '../models/recipe_step.dart';
 
@@ -36,6 +40,28 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
     );
   }
 
+  Future<void> _showIngredients() async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      backgroundColor: AppTheme.background,
+      builder: (context) => _IngredientsSheet(groups: widget.recipe.ingredientGroups),
+    );
+  }
+
+  Future<void> _openNoteForm() async {
+    final saved = await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.noteForm,
+      arguments: NoteFormRouteArgs(recipe: widget.recipe),
+    );
+    if (saved == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Catatan resep berhasil disimpan.')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -45,198 +71,182 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
     final progress = hasSteps ? (_currentStep + 1) / _steps.length : 0.0;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mode Memasak'),
-        centerTitle: true,
-      ),
       body: SafeArea(
-        top: false,
         child: Column(
           children: [
-            LinearProgressIndicator(
-              value: progress,
-              minHeight: 3,
-              backgroundColor: colors.surfaceContainerHighest,
-            ),
-            Expanded(
-              child: hasSteps
-                  ? _buildStepContent(
-                      step!,
-                      colors,
-                      textTheme,
-                    )
-                  : _buildEmptyState(colors, textTheme),
-            ),
-            if (hasSteps)
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _currentStep == 0
-                              ? null
-                              : () => _goToStep(_currentStep - 1),
-                          icon: const Icon(Icons.arrow_back_rounded),
-                          label: const Text('Sebelumnya'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: FilledButton.icon(
-                          onPressed: _currentStep == _steps.length - 1
-                              ? _finishCooking
-                              : () => _goToStep(_currentStep + 1),
-                          icon: Icon(
-                            _currentStep == _steps.length - 1
-                                ? Icons.check_rounded
-                                : Icons.arrow_forward_rounded,
-                          ),
-                          label: Text(
-                            _currentStep == _steps.length - 1
-                                ? 'Selesai'
-                                : 'Selanjutnya',
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            if (!hasSteps)
-              SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: FilledButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('Kembali ke resep'),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStepContent(
-    RecipeStep step,
-    ColorScheme colors,
-    TextTheme textTheme,
-  ) {
-    final displayNumber = step.stepNumber > 0 ? step.stepNumber : _currentStep + 1;
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            widget.recipe.name,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: textTheme.titleMedium?.copyWith(
-              color: colors.onSurfaceVariant,
-            ),
-          ),
-          const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Langkah ${_currentStep + 1} dari ${_steps.length}',
-                  style: textTheme.labelLarge?.copyWith(color: colors.primary),
-                ),
-              ),
-              Text(
-                '${(100 * (_currentStep + 1) / _steps.length).round()}%',
-                style: textTheme.labelLarge?.copyWith(color: colors.primary),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            child: Container(
-              key: ValueKey(_currentStep),
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerLowest,
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: colors.outlineVariant),
-              ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      CircleAvatar(
-                        radius: 22,
-                        backgroundColor: colors.primary,
-                        foregroundColor: colors.onPrimary,
-                        child: Text(
-                          '$displayNumber',
-                          style: textTheme.titleMedium?.copyWith(
-                            color: colors.onPrimary,
-                            fontWeight: FontWeight.w700,
-                          ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              hasSteps
+                                  ? 'Langkah ${_currentStep + 1} dari ${_steps.length}'
+                                  : 'Mode Memasak',
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colors.primary,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              widget.recipe.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.titleMedium?.copyWith(
+                                color: colors.onSurface,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            Text(
+                              _recipeMetadata(widget.recipe),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: textTheme.bodySmall?.copyWith(
+                                color: colors.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 5),
-                          child: Text(
-                            step.title.isEmpty
-                                ? 'Langkah $displayNumber'
-                                : step.title,
-                            style: textTheme.titleLarge,
-                          ),
+                      const SizedBox(width: 12),
+                      Material(
+                        color: colors.surfaceContainerLowest,
+                        shape: CircleBorder(
+                          side: BorderSide(color: colors.outlineVariant),
+                        ),
+                        child: IconButton(
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          tooltip: 'Tutup mode memasak',
+                          visualDensity: VisualDensity.compact,
+                          icon: const Icon(Icons.close_rounded, size: 20),
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  Text(
-                    step.instruction,
-                    style: textTheme.bodyLarge?.copyWith(height: 1.6),
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 6,
+                      backgroundColor: const Color(0xFFEAE5E6),
+                      valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
-          const SizedBox(height: 20),
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: colors.secondaryContainer.withValues(alpha: 0.45),
-              borderRadius: BorderRadius.circular(20),
+            Expanded(
+              child: hasSteps
+                  ? Center(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 220),
+                              child: _StepCard(
+                                key: ValueKey(_currentStep),
+                                step: step!,
+                                number: _currentStep + 1,
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 10,
+                              runSpacing: 10,
+                              children: [
+                                OutlinedButton.icon(
+                                  onPressed: _showIngredients,
+                                  icon: const Icon(
+                                    Icons.menu_book_outlined,
+                                    size: 16,
+                                  ),
+                                  label: const Text('Daftar Bahan'),
+                                  style: _secondaryButtonStyle(colors),
+                                ),
+                                OutlinedButton.icon(
+                                  onPressed: _openNoteForm,
+                                  icon: const Icon(
+                                    Icons.edit_note_rounded,
+                                    size: 16,
+                                  ),
+                                  label: const Text('Catatan'),
+                                  style: _secondaryButtonStyle(colors),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    )
+                  : _buildEmptyState(colors, textTheme),
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.lightbulb_outline_rounded, color: colors.primary),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    'Ikuti langkah ini sampai selesai, lalu lanjut ke langkah berikutnya.',
-                    style: textTheme.bodySmall?.copyWith(
-                      color: colors.onSurfaceVariant,
-                      height: 1.45,
-                    ),
-                  ),
-                ),
-              ],
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                child: hasSteps
+                    ? Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: _currentStep == 0
+                                  ? null
+                                  : () => _goToStep(_currentStep - 1),
+                              style: OutlinedButton.styleFrom(
+                                minimumSize: const Size.fromHeight(48),
+                                backgroundColor: const Color(0xFFF2EFF0),
+                                foregroundColor: colors.onSurfaceVariant,
+                                disabledForegroundColor:
+                                    colors.onSurfaceVariant,
+                                side: BorderSide(
+                                  color: colors.outlineVariant,
+                                ),
+                                shape: const StadiumBorder(),
+                              ),
+                              child: const Text('Sebelumnya'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: FilledButton(
+                              onPressed: _currentStep == _steps.length - 1
+                                  ? _finishCooking
+                                  : () => _goToStep(_currentStep + 1),
+                              style: FilledButton.styleFrom(
+                                minimumSize: const Size.fromHeight(48),
+                                shape: const StadiumBorder(),
+                              ),
+                              child: Text(
+                                _currentStep == _steps.length - 1
+                                    ? 'Selesai'
+                                    : 'Berikutnya',
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          child: const Text('Kembali ke resep'),
+                        ),
+                      ),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -271,5 +281,194 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
         ),
       ),
     );
+  }
+}
+
+class _StepCard extends StatelessWidget {
+  const _StepCard({required this.step, required this.number, super.key});
+
+  final RecipeStep step;
+  final int number;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 24,
+            backgroundColor: colors.primary,
+            foregroundColor: colors.onPrimary,
+            child: Text(
+              '$number',
+              style: textTheme.titleMedium?.copyWith(
+                color: colors.onPrimary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(
+            step.title.isEmpty ? 'Langkah $number' : step.title,
+            style: textTheme.headlineMedium?.copyWith(
+              color: colors.onSurface,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            step.instruction,
+            style: textTheme.bodyLarge?.copyWith(
+              color: const Color(0xFF4E4143),
+              height: 1.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _IngredientsSheet extends StatelessWidget {
+  const _IngredientsSheet({required this.groups});
+
+  final List<IngredientGroup> groups;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final ingredients = groups.expand((group) => group.ingredients).toList();
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Daftar Bahan', style: Theme.of(context).textTheme.headlineMedium),
+            const SizedBox(height: 14),
+            if (ingredients.isEmpty)
+              const Text('Bahan untuk resep ini belum tersedia.')
+            else
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: groups.fold<int>(
+                    0,
+                    (count, group) => count + 1 + group.ingredients.length,
+                  ),
+                  separatorBuilder: (_, _) => Divider(
+                    height: 1,
+                    color: colors.outlineVariant,
+                  ),
+                  itemBuilder: (context, index) => _ingredientRow(index),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _ingredientRow(int flatIndex) {
+    var index = flatIndex;
+    for (final group in groups) {
+      if (index == 0) {
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Text(
+            group.name,
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+        );
+      }
+      index--;
+      if (index < group.ingredients.length) {
+        final ingredient = group.ingredients[index];
+        return _IngredientTile(ingredient: ingredient);
+      }
+      index -= group.ingredients.length;
+    }
+    return const SizedBox.shrink();
+  }
+}
+
+class _IngredientTile extends StatelessWidget {
+  const _IngredientTile({required this.ingredient});
+
+  final Ingredient ingredient;
+
+  @override
+  Widget build(BuildContext context) {
+    final amount = ingredient.amount == null
+        ? ''
+        : '${_formatAmount(ingredient.amount!)} ${ingredient.unit ?? ''}'.trim();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          Expanded(child: Text(ingredient.name)),
+          if (amount.isNotEmpty)
+            Text(amount, style: Theme.of(context).textTheme.labelLarge),
+        ],
+      ),
+    );
+  }
+}
+
+String _formatAmount(double value) =>
+    value == value.roundToDouble() ? value.toInt().toString() : value.toString();
+
+ButtonStyle _secondaryButtonStyle(ColorScheme colors) =>
+    OutlinedButton.styleFrom(
+      minimumSize: const Size(0, 38),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      foregroundColor: colors.primary,
+      backgroundColor: colors.surfaceContainerLow,
+      side: BorderSide(color: colors.outlineVariant),
+      textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+      shape: const StadiumBorder(),
+    );
+
+String _recipeMetadata(Recipe recipe) {
+  final items = <String>[];
+  final minutes = (recipe.prepTimeMinutes ?? 0) + (recipe.cookTimeMinutes ?? 0);
+  if (minutes > 0) items.add('$minutes mnt');
+  if (recipe.servings != null) items.add('${recipe.servings} porsi');
+  final spice = _spiceLabel(recipe.spicinessLevel);
+  if (spice != null) items.add(spice);
+  final difficulty = _difficultyLabel(recipe.difficulty);
+  if (difficulty != null) items.add(difficulty);
+  return items.join(' · ');
+}
+
+String? _spiceLabel(int? level) {
+  if (level == null) return null;
+  if (level <= 0) return 'Tidak Pedas';
+  if (level == 1) return 'Sedikit Pedas';
+  if (level == 2) return 'Sedang';
+  return 'Pedas';
+}
+
+String? _difficultyLabel(RecipeDifficulty? difficulty) {
+  switch (difficulty) {
+    case RecipeDifficulty.easy:
+      return 'Mudah';
+    case RecipeDifficulty.medium:
+      return 'Sedang';
+    case RecipeDifficulty.hard:
+      return 'Sulit';
+    case null:
+      return null;
   }
 }

@@ -11,7 +11,8 @@ import '../repositories/data_sources.dart';
 ///
 /// This class does not notify UI state. Providers are responsible for loading,
 /// error, and success state.
-class FirestoreService implements CommunityDataSource {
+class FirestoreService
+    implements CommunityDataSource, PersonalNotesDataSource {
   FirestoreService({FirebaseFirestore? firestore})
     : _firestore = firestore ?? FirebaseFirestore.instance;
 
@@ -176,6 +177,18 @@ class FirestoreService implements CommunityDataSource {
   }
 
   @override
+  Future<List<Note>> getNotes(String uid) async {
+    final snapshot = await _users
+        .doc(uid)
+        .collection('catatan')
+        .orderBy('updatedAt', descending: true)
+        .get();
+    return snapshot.docs
+        .map((document) => Note.fromMap({...document.data(), 'key': document.id}))
+        .toList(growable: false);
+  }
+
+  @override
   Future<void> saveNote(String uid, String key, String text) {
     if (key.trim().isEmpty) {
       throw ArgumentError.value(key, 'key', 'Key wajib diisi.');
@@ -185,6 +198,29 @@ class FirestoreService implements CommunityDataSource {
       'text': text,
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
+  }
+
+  @override
+  Future<void> saveNoteEntry(String uid, Note note) {
+    if (note.key.trim().isEmpty) {
+      throw ArgumentError.value(note.key, 'key', 'Key wajib diisi.');
+    }
+    return _users
+        .doc(uid)
+        .collection('catatan')
+        .doc(note.key)
+        .set(<String, dynamic>{
+          ...note.toMap(),
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+  }
+
+  @override
+  Future<void> deleteNote(String uid, String key) {
+    if (key.trim().isEmpty) {
+      throw ArgumentError.value(key, 'key', 'Key wajib diisi.');
+    }
+    return _users.doc(uid).collection('catatan').doc(key).delete();
   }
 
   void _validateRecipeForWrite(Recipe recipe) {

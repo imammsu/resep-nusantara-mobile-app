@@ -6,7 +6,7 @@ import 'package:sqflite/sqflite.dart' as sqflite;
 import '../exceptions/local_db_exception.dart';
 import '../repositories/data_sources.dart';
 
-class LocalDbService implements CacheDataSource {
+class LocalDbService implements CacheDataSource, CacheClearDataSource {
   LocalDbService({
     sqflite.DatabaseFactory? databaseFactory,
     this._databaseName = 'resep_nusantara.db',
@@ -122,6 +122,9 @@ class LocalDbService implements CacheDataSource {
       throw _asLocalDbException('Gagal membersihkan cache.', error);
     }
   }
+
+  @override
+  Future<void> clearAll() => clearCache();
 
   Future<void> close() async {
     final future = _databaseFuture;

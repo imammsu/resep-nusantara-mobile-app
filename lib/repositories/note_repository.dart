@@ -24,4 +24,41 @@ class NoteRepository {
       throw RepositoryException('Catatan gagal disimpan.', cause: error);
     }
   }
+
+  Future<List<Note>> getNotes(String uid) async {
+    final firestore = _firestore;
+    if (firestore is! PersonalNotesDataSource) {
+      throw RepositoryException('Daftar catatan belum tersedia.');
+    }
+    try {
+      return await (firestore as PersonalNotesDataSource).getNotes(uid);
+    } catch (error) {
+      throw RepositoryException('Daftar catatan tidak dapat dimuat.', cause: error);
+    }
+  }
+
+  Future<void> saveNoteEntry(String uid, Note note) async {
+    final firestore = _firestore;
+    try {
+      if (firestore is PersonalNotesDataSource) {
+        await (firestore as PersonalNotesDataSource).saveNoteEntry(uid, note);
+      } else {
+        await firestore.saveNote(uid, note.key, note.text);
+      }
+    } catch (error) {
+      throw RepositoryException('Catatan gagal disimpan.', cause: error);
+    }
+  }
+
+  Future<void> deleteNote(String uid, String key) async {
+    final firestore = _firestore;
+    if (firestore is! PersonalNotesDataSource) {
+      throw RepositoryException('Catatan belum dapat dihapus.');
+    }
+    try {
+      await (firestore as PersonalNotesDataSource).deleteNote(uid, key);
+    } catch (error) {
+      throw RepositoryException('Catatan gagal dihapus.', cause: error);
+    }
+  }
 }

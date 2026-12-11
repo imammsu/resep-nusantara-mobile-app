@@ -33,6 +33,15 @@ class RecipeRepository {
   final CacheDataSource _cache;
   final AssetBundle _assetBundle;
 
+  Future<void> clearLocalCache() async {
+    final cache = _cache;
+    if (cache is CacheClearDataSource) {
+      await (cache as CacheClearDataSource).clearAll();
+      return;
+    }
+    throw UnsupportedError('Cache data source tidak mendukung penghapusan.');
+  }
+
   Future<List<Category>> getCategories({bool refresh = false}) async {
     return (await getCategoriesResult(refresh: refresh)).data;
   }
