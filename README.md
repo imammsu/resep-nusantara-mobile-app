@@ -17,7 +17,7 @@ Proyek Akhir **TIN6145 Pengembangan Aplikasi Mobile**, Kelompok `<N>`.
 | Peran | Nama | NIM | Fokus |
 |---|---|---|---|
 | A | `Muhammad Imam Sudais` | `24051130020` | Backend: Firebase, data, service |
-| B | `[isi]` | `[isi]` | Frontend dan UI/UX |
+| B | `Angger Sekarayu Langgeng Bushae` | `24051130003` | Frontend dan UI/UX |
 | C | `[isi]` | `[isi]` | Integrator: Provider, state, pengujian |
 
 ---
