@@ -13,6 +13,8 @@ class FavoriteProvider extends ChangeNotifier {
   String? _uid;
   List<FavoriteItem> _favorites = const <FavoriteItem>[];
   bool _isLoading = false;
+  bool _isLoadingFavorites = false;
+  bool _favoritesLoaded = false;
   String? _errorMessage;
 
   List<FavoriteItem> get favorites => _favorites;
@@ -23,6 +25,7 @@ class FavoriteProvider extends ChangeNotifier {
     if (_uid == uid) return;
     _uid = uid;
     _favorites = const <FavoriteItem>[];
+    _favoritesLoaded = false;
     _errorMessage = null;
     notifyListeners();
   }
@@ -31,13 +34,19 @@ class FavoriteProvider extends ChangeNotifier {
     return _favorites.any((item) => item.key == key);
   }
 
-  Future<bool> loadFavorites() async {
+  Future<bool> loadFavorites({bool forceRefresh = false}) async {
     final uid = _uid;
     if (uid == null) return _fail('Anda belum masuk ke akun.');
+    if (_favoritesLoaded && !forceRefresh) return true;
+    if (_isLoadingFavorites) return false;
 
-    return _run(() async {
+    _isLoadingFavorites = true;
+    final loaded = await _run(() async {
       _favorites = await _repository.getFavorites(uid);
+      _favoritesLoaded = true;
     });
+    _isLoadingFavorites = false;
+    return loaded;
   }
 
   Future<bool> toggleFavorite(Recipe recipe) async {

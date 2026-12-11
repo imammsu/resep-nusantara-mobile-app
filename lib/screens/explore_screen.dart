@@ -41,7 +41,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
   Future<void> _refresh() async {
     await Future.wait<bool>([
       context.read<RecipeProvider>().initializeExplore(refresh: true),
-      context.read<FavoriteProvider>().loadFavorites(),
+      context.read<FavoriteProvider>().loadFavorites(forceRefresh: true),
     ]);
   }
 

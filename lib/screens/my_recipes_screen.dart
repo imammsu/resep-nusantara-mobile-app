@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../config/routes.dart';
 import '../models/recipe.dart';
 import '../providers/recipe_provider.dart';
+import '../widgets/theme_toggle_button.dart';
 
 class MyRecipesScreen extends StatefulWidget {
   const MyRecipesScreen({super.key});
@@ -170,6 +171,7 @@ class _MyRecipesHeader extends StatelessWidget {
             ],
           ),
         ),
+        const ThemeToggleButton(compact: true),
         Container(
           margin: const EdgeInsets.only(bottom: 4),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),

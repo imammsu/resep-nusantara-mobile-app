@@ -1,4 +1,5 @@
 import '../models/category.dart';
+import '../models/community_recipe_page.dart';
 import '../models/favorite_item.dart';
 import '../models/note.dart';
 import '../models/recipe.dart';
@@ -17,6 +18,11 @@ abstract interface class RecipeRemoteDataSource {
 
 abstract interface class CommunityDataSource {
   Future<List<Recipe>> getCommunityRecipes({int limit = 20});
+
+  Future<CommunityRecipePage> getCommunityRecipesPage({
+    int limit = 12,
+    Object? startAfter,
+  });
 
   Future<List<Recipe>> getMyRecipes(String uid);
 

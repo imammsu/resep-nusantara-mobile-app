@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../config/routes.dart';
 import '../models/ingredient.dart';
+import '../models/note.dart';
 import '../models/recipe.dart';
 import '../models/recipe_step.dart';
 import '../providers/favorite_provider.dart';
@@ -27,10 +28,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
   int _activeTab = 0;
   final _noteController = TextEditingController();
   final _noteFocus = FocusNode();
-  bool _loadingDetail = false;
+  final _detailScrollController = ScrollController();
+  final _noteFieldKey = GlobalKey();
+  bool _loadingDetail = true;
   bool _noteLoaded = false;
   bool _loadingNote = false;
   bool _savingNote = false;
+  String? _detailErrorMessage;
+  Note? _loadedNote;
 
   static const _tabNames = ['Bahan', 'Langkah', 'Gizi', 'Catatan'];
 
@@ -41,6 +46,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     _servings = widget.recipe.servings ?? 4;
     _tabs = TabController(length: _tabNames.length, vsync: this);
     _tabs.addListener(_onTabChanged);
+    _noteFocus.addListener(_onNoteFocusChanged);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       context.read<FavoriteProvider>().loadFavorites();
@@ -52,7 +58,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
   void dispose() {
     _tabs.removeListener(_onTabChanged);
     _tabs.dispose();
+    _detailScrollController.dispose();
     _noteController.dispose();
+    _noteFocus.removeListener(_onNoteFocusChanged);
     _noteFocus.dispose();
     super.dispose();
   }
@@ -63,9 +71,27 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     if (_activeTab == 3 && !_noteLoaded) _loadNote();
   }
 
+  void _onNoteFocusChanged() {
+    if (!_noteFocus.hasFocus) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final target = _noteFieldKey.currentContext;
+      if (!mounted || target == null) return;
+      Scrollable.ensureVisible(
+        target,
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOut,
+        alignment: 0.2,
+      );
+    });
+  }
+
   Future<void> _loadFullRecipe() async {
-    setState(() => _loadingDetail = true);
-    final detail = await context.read<RecipeProvider>().loadDetail(
+    setState(() {
+      _loadingDetail = true;
+      _detailErrorMessage = null;
+    });
+    final provider = context.read<RecipeProvider>();
+    final detail = await provider.loadDetail(
       source: _recipe.source,
       id: _recipe.id,
     );
@@ -75,6 +101,9 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
         _recipe = detail;
         _servings = detail.servings ?? _servings;
       });
+    } else {
+      _detailErrorMessage =
+          provider.detailErrorMessage ?? 'Detail resep belum dapat dimuat.';
     }
     setState(() => _loadingDetail = false);
   }
@@ -83,6 +112,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     setState(() => _loadingNote = true);
     final note = await context.read<NoteProvider>().getNote(_recipe.favoriteKey);
     if (!mounted) return;
+    _loadedNote = note;
     _noteController.text = note?.text ?? '';
     setState(() {
       _noteLoaded = true;
@@ -99,11 +129,30 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     }
     setState(() => _savingNote = true);
     final provider = context.read<NoteProvider>();
+    final text = _noteController.text.trim();
     final saved = await provider.saveNote(
       _recipe.favoriteKey,
-      _noteController.text.trim(),
+      text,
     );
     if (!mounted) return;
+    if (saved) {
+      _loadedNote = Note(
+        key: _recipe.favoriteKey,
+        text: text,
+        title: _loadedNote?.title,
+        kind: _loadedNote?.kind ?? 'recipe',
+        recipeKey: _recipe.favoriteKey,
+        recipeName: _recipe.name,
+        labels: _loadedNote?.labels ?? const <String>[],
+        updatedAt: DateTime.now(),
+      );
+      if (_noteController.text != text) {
+        _noteController.value = TextEditingValue(
+          text: text,
+          selection: TextSelection.collapsed(offset: text.length),
+        );
+      }
+    }
     setState(() => _savingNote = false);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -114,6 +163,17 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
         ),
       ),
     );
+  }
+
+  Future<void> _openNoteForm() async {
+    final saved = await Navigator.of(context).pushNamed<bool>(
+      AppRoutes.noteForm,
+      arguments: NoteFormRouteArgs(note: _loadedNote, recipe: _recipe),
+    );
+    if (saved == true && mounted) {
+      _noteLoaded = false;
+      await _loadNote();
+    }
   }
 
   void _changeServings(int amount) {
@@ -133,8 +193,10 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
     final textTheme = Theme.of(context).textTheme;
     final recipeTextScale = context.watch<ThemeProvider>().recipeTextScale;
     final totalMinutes = _totalMinutes(_recipe);
+    final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return Scaffold(
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -157,7 +219,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
               const LinearProgressIndicator(minHeight: 2),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+                controller: _detailScrollController,
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  16,
+                  16,
+                  28 + MediaQuery.viewInsetsOf(context).bottom,
+                ),
                 child: _activeTab == 0 || _activeTab == 1
                     ? MediaQuery(
                         data: MediaQuery.of(context).copyWith(
@@ -168,24 +236,27 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                     : _buildSelectedTab(colors, textTheme),
               ),
             ),
-            SafeArea(
-              top: false,
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  border: Border(top: BorderSide(color: colors.outlineVariant)),
-                ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    onPressed: _startCooking,
-                    icon: const Icon(Icons.soup_kitchen_outlined),
-                    label: const Text('Mulai Memasak'),
+            if (!keyboardVisible)
+              SafeArea(
+                top: false,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  decoration: BoxDecoration(
+                    color: colors.surface,
+                    border: Border(
+                      top: BorderSide(color: colors.outlineVariant),
+                    ),
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: _startCooking,
+                      icon: const Icon(Icons.soup_kitchen_outlined),
+                      label: const Text('Mulai Memasak'),
+                    ),
                   ),
                 ),
               ),
-            ),
           ],
         ),
       ),
@@ -193,6 +264,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
   }
 
   Widget _buildHero(ColorScheme colors, TextTheme textTheme) {
+    final theme = context.watch<ThemeProvider>();
     return SizedBox(
       height: 292,
       child: Stack(
@@ -229,13 +301,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
                 Row(
                   children: [
                     _HeroAction(
-                      icon: Icons.dark_mode_outlined,
-                      label: 'Tema',
-                      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Tema mengikuti pengaturan perangkat.'),
-                        ),
-                      ),
+                      icon: theme.isDark
+                          ? Icons.light_mode_outlined
+                          : Icons.dark_mode_outlined,
+                      label: theme.isDark
+                          ? 'Gunakan tema terang'
+                          : 'Gunakan tema gelap',
+                      onTap: theme.toggleTheme,
                     ),
                     const SizedBox(width: 8),
                     _DetailFavoriteButton(recipe: _recipe),
@@ -384,6 +456,15 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
   }
 
   Widget _buildSelectedTab(ColorScheme colors, TextTheme textTheme) {
+    if (_loadingDetail) {
+      return const _DetailLoading();
+    }
+    if (_detailErrorMessage != null) {
+      return _DetailError(
+        message: _detailErrorMessage!,
+        onRetry: _loadFullRecipe,
+      );
+    }
     switch (_activeTab) {
       case 1:
         return _buildSteps(colors, textTheme);
@@ -573,7 +654,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
               child: Text('Catatan Pribadi', style: textTheme.titleMedium),
             ),
             TextButton.icon(
-              onPressed: _noteFocus.requestFocus,
+              onPressed: _openNoteForm,
               icon: const Icon(Icons.open_in_new_rounded, size: 16),
               label: const Text('Form Catatan'),
             ),
@@ -581,6 +662,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen>
         ),
         const SizedBox(height: 8),
         TextField(
+          key: _noteFieldKey,
           controller: _noteController,
           focusNode: _noteFocus,
           minLines: 5,
@@ -963,6 +1045,58 @@ class _DetailEmpty extends StatelessWidget {
           Icon(icon, size: 42, color: colors.onSurfaceVariant),
           const SizedBox(height: 12),
           Text(message, textAlign: TextAlign.center),
+        ],
+      ),
+    );
+  }
+}
+
+class _DetailLoading extends StatelessWidget {
+  const _DetailLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 48),
+      child: Column(
+        children: [
+          CircularProgressIndicator(color: colors.primary),
+          const SizedBox(height: 14),
+          Text(
+            'Memuat detail resep…',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DetailError extends StatelessWidget {
+  const _DetailError({required this.message, required this.onRetry});
+
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 42),
+      child: Column(
+        children: [
+          Icon(Icons.cloud_off_outlined, size: 42, color: colors.error),
+          const SizedBox(height: 12),
+          Text(message, textAlign: TextAlign.center),
+          const SizedBox(height: 14),
+          OutlinedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('Coba lagi'),
+          ),
         ],
       ),
     );

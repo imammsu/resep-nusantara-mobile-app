@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../config/app_theme.dart';
 import '../config/routes.dart';
 import '../models/note.dart';
 import '../models/recipe.dart';
 import '../providers/note_provider.dart';
 import '../providers/recipe_provider.dart';
+import '../widgets/theme_toggle_button.dart';
 
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
@@ -71,7 +71,7 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
-  void _openRecipe(Note note, List<Recipe> recipes) {
+  Future<void> _openRecipe(Note note, List<Recipe> recipes) async {
     final key = note.recipeKey ?? (note.key.startsWith('api:') || note.key.startsWith('user:') ? note.key : null);
     Recipe? recipe;
     for (final item in recipes) {
@@ -80,6 +80,20 @@ class _NotesScreenState extends State<NotesScreen> {
         break;
       }
     }
+    if (recipe == null && key != null) {
+      final separator = key.indexOf(':');
+      if (separator > 0 && separator < key.length - 1) {
+        final source = key.substring(0, separator) == RecipeSource.user.name
+            ? RecipeSource.user
+            : RecipeSource.api;
+        final id = key.substring(separator + 1);
+        recipe = await context.read<RecipeProvider>().loadDetail(
+          source: source,
+          id: id,
+        );
+      }
+    }
+    if (!mounted) return;
     if (recipe == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Resep terkait belum tersedia.')),
@@ -95,7 +109,7 @@ class _NotesScreenState extends State<NotesScreen> {
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.light,
+      data: Theme.of(context),
       child: Builder(
         builder: (context) {
           final colors = Theme.of(context).colorScheme;
@@ -144,7 +158,7 @@ class _NotesScreenState extends State<NotesScreen> {
                           style: GoogleFonts.outfit(
                             fontSize: 12,
                             height: 16 / 12,
-                            color: const Color(0xFF5D5153),
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
                         Text(
@@ -153,7 +167,7 @@ class _NotesScreenState extends State<NotesScreen> {
                             fontSize: 24,
                             height: 30 / 24,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF1B1B1C),
+                            color: colors.onSurface,
                           ),
                         ),
                       ],
@@ -172,6 +186,7 @@ class _NotesScreenState extends State<NotesScreen> {
                       ),
                     ),
                   ),
+                  const ThemeToggleButton(compact: true),
                 ],
               ),
             ),
@@ -267,6 +282,7 @@ class _NoteCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final title = recipeNote
         ? note.recipeName ??
             recipe?.name ??
@@ -282,9 +298,9 @@ class _NoteCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: colors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFD5C2C4)),
+        border: Border.all(color: colors.outlineVariant),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -301,7 +317,7 @@ class _NoteCard extends StatelessWidget {
                     fontSize: 14,
                     height: 20 / 14,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1B1B1C),
+                    color: colors.onSurface,
                   ),
                 ),
               ),
@@ -315,7 +331,7 @@ class _NoteCard extends StatelessWidget {
             style: GoogleFonts.outfit(
               fontSize: 12,
               height: 16 / 12,
-              color: const Color(0xFF5D5153),
+              color: colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 10),
@@ -326,7 +342,7 @@ class _NoteCard extends StatelessWidget {
             style: GoogleFonts.outfit(
               fontSize: 14,
               height: 20 / 14,
-              color: const Color(0xFF4E4143),
+              color: colors.onSurface,
             ),
           ),
           const SizedBox(height: 12),
@@ -339,7 +355,7 @@ class _NoteCard extends StatelessWidget {
                     padding: EdgeInsets.zero,
                     minimumSize: const Size(0, 30),
                     alignment: Alignment.centerLeft,
-                    foregroundColor: const Color(0xFF522531),
+                    foregroundColor: colors.primary,
                     textStyle: GoogleFonts.outfit(
                       fontSize: 12,
                       height: 16 / 12,
@@ -393,12 +409,13 @@ class _NoteKindBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     final background = recipeNote
-        ? const Color(0xFFF3DEE2)
-        : const Color(0xFFFEB64F);
+        ? colors.primaryContainer
+        : colors.secondaryContainer;
     final foreground = recipeNote
-        ? const Color(0xFF522531)
-        : const Color(0xFF714800);
+        ? colors.onPrimaryContainer
+        : colors.onSecondaryContainer;
     return DecoratedBox(
       decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(99)),
       child: Padding(
@@ -426,18 +443,18 @@ class _SmallNoteAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const brand = Color(0xFF522531);
+    final colors = Theme.of(context).colorScheme;
     return OutlinedButton(
       onPressed: onTap,
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(50, 28),
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        foregroundColor: destructive ? const Color(0xFF54484A) : brand,
+        foregroundColor: destructive ? colors.onSurfaceVariant : colors.primary,
         backgroundColor: destructive
-            ? const Color(0xFFF4F0F1)
-            : const Color(0xFFFCF8F9),
+            ? colors.surfaceContainerHigh
+            : colors.surfaceContainerLowest,
         side: BorderSide(
-          color: destructive ? Colors.transparent : const Color(0xFFD5C2C4),
+          color: destructive ? Colors.transparent : colors.outlineVariant,
         ),
         textStyle: GoogleFonts.outfit(
           fontSize: 11,
@@ -459,6 +476,7 @@ class _NoteFilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     return ChoiceChip(
       label: Text(label),
       selected: selected,
@@ -467,16 +485,16 @@ class _NoteFilterChip extends StatelessWidget {
       materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
       labelPadding: const EdgeInsets.symmetric(horizontal: 10),
       showCheckmark: false,
-      selectedColor: const Color(0xFF522531),
-      backgroundColor: const Color(0xFFFCF8F9),
+      selectedColor: colors.primary,
+      backgroundColor: colors.surfaceContainerLowest,
       labelStyle: GoogleFonts.outfit(
         fontSize: 12,
         height: 16 / 12,
         fontWeight: FontWeight.w600,
-        color: selected ? Colors.white : const Color(0xFF5D5153),
+        color: selected ? colors.onPrimary : colors.onSurfaceVariant,
       ),
       side: BorderSide(
-        color: selected ? const Color(0xFF522531) : const Color(0xFFD5C2C4),
+        color: selected ? colors.primary : colors.outlineVariant,
       ),
       shape: const StadiumBorder(),
     );

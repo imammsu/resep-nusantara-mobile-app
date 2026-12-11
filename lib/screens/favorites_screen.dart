@@ -6,6 +6,7 @@ import '../models/favorite_item.dart';
 import '../models/recipe.dart';
 import '../providers/favorite_provider.dart';
 import '../providers/recipe_provider.dart';
+import '../widgets/theme_toggle_button.dart';
 
 class FavoritesScreen extends StatefulWidget {
   const FavoritesScreen({super.key});
@@ -28,7 +29,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
   Future<void> _refresh() async {
     await Future.wait<bool>([
       context.read<RecipeProvider>().initializeExplore(refresh: true),
-      context.read<FavoriteProvider>().loadFavorites(),
+      context.read<FavoriteProvider>().loadFavorites(forceRefresh: true),
     ]);
   }
 
@@ -135,6 +136,7 @@ class _FavoritesHeader extends StatelessWidget {
             ],
           ),
         ),
+        const ThemeToggleButton(compact: true),
         Container(
           margin: const EdgeInsets.only(bottom: 4),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),

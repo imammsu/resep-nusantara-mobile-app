@@ -19,10 +19,13 @@ class RecipeProvider extends ChangeNotifier {
   List<Recipe> _apiRecipes = const <Recipe>[];
   List<Recipe> _communityRecipes = const <Recipe>[];
   List<Recipe> _myRecipes = const <Recipe>[];
+  bool _myRecipesLoaded = false;
+  bool _isLoadingMyRecipes = false;
   List<Recipe> _filteredRecipes = const <Recipe>[];
   List<Recipe> _allCommunityExploreRecipes = const <Recipe>[];
   List<Recipe> _allApiExploreRecipes = const <Recipe>[];
-  bool _communityExploreLoaded = false;
+  bool _communityHasMore = true;
+  Object? _communityCursor;
   bool _apiHasMore = true;
   int _nextApiPage = 1;
   int? _apiTotalItems;
@@ -84,6 +87,7 @@ class RecipeProvider extends ChangeNotifier {
       _apiRecipes = const <Recipe>[];
       _communityRecipes = const <Recipe>[];
       _myRecipes = const <Recipe>[];
+      _myRecipesLoaded = false;
       _filteredRecipes = const <Recipe>[];
       _resetExplorePagination();
       _filter = const RecipeFilter();
@@ -129,22 +133,14 @@ class RecipeProvider extends ChangeNotifier {
 
     var loadedAnySource = false;
     try {
-      if (!_communityExploreLoaded) {
-        try {
-          final communityResult = await _repository.getCommunityRecipesResult(
-            limit: pageSize,
-            refresh: refresh,
-          );
-          _allCommunityExploreRecipes = communityResult.data;
-          _communityErrorMessage = communityResult.warning;
-          _communityExploreLoaded = true;
-          loadedAnySource = true;
-        } catch (error) {
-          _communityErrorMessage = firestoreErrorMessage(error);
-          _communityExploreLoaded = true;
-        }
-      } else {
-        loadedAnySource = _allCommunityExploreRecipes.isNotEmpty;
+      try {
+        final beforeCount = _allCommunityExploreRecipes.length;
+        await _ensureCommunityItems(page * pageSize);
+        loadedAnySource =
+            loadedAnySource || _allCommunityExploreRecipes.length > beforeCount;
+      } catch (error) {
+        _communityErrorMessage = firestoreErrorMessage(error);
+        _communityHasMore = false;
       }
 
       final requiredItems = page * pageSize;
@@ -168,8 +164,8 @@ class RecipeProvider extends ChangeNotifier {
       final current = combined.sublist(start, end);
       _currentPage = page;
       _hasPreviousPage = page > 1;
-      _hasNextPage = end < combined.length || _apiHasMore;
-      final totalItems = _apiTotalItems == null
+      _hasNextPage = end < combined.length || _communityHasMore || _apiHasMore;
+      final totalItems = _communityHasMore || _apiTotalItems == null
           ? null
           : _apiTotalItems! + _allCommunityExploreRecipes.length;
       _totalPages = totalItems == null ? null : (totalItems / pageSize).ceil();
@@ -229,7 +225,8 @@ class RecipeProvider extends ChangeNotifier {
       );
       _communityRecipes = result.data;
       _allCommunityExploreRecipes = result.data;
-      _communityExploreLoaded = true;
+      _communityHasMore = false;
+      _communityCursor = null;
       _communityErrorMessage = result.warning;
       _recomputeFilteredRecipes();
       return true;
@@ -245,17 +242,22 @@ class RecipeProvider extends ChangeNotifier {
   Future<bool> loadMyRecipes({bool refresh = false}) async {
     final uid = _uid;
     if (uid == null) return _fail('Anda belum masuk ke akun.');
+    if (_myRecipesLoaded && !refresh) return true;
+    if (_isLoadingMyRecipes) return false;
 
+    _isLoadingMyRecipes = true;
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
     try {
       _myRecipes = await _repository.getMyRecipes(uid, refresh: refresh);
+      _myRecipesLoaded = true;
       return true;
     } catch (error) {
       _errorMessage = firestoreErrorMessage(error);
       return false;
     } finally {
+      _isLoadingMyRecipes = false;
       _isLoading = false;
       notifyListeners();
     }
@@ -328,6 +330,7 @@ class RecipeProvider extends ChangeNotifier {
       final id = await _repository.saveRecipe(prepared);
       final saved = prepared.copyWith(id: id);
       _myRecipes = <Recipe>[saved, ..._myRecipes];
+      _myRecipesLoaded = true;
       _communityRecipes = <Recipe>[saved, ..._communityRecipes];
       _recomputeFilteredRecipes();
       return true;
@@ -431,6 +434,31 @@ class RecipeProvider extends ChangeNotifier {
     }
   }
 
+  Future<void> _ensureCommunityItems(int requiredItems) async {
+    while (_allCommunityExploreRecipes.length < requiredItems &&
+        _communityHasMore) {
+      final result = await _repository.getCommunityRecipesPageResult(
+        limit: pageSize,
+        startAfter: _communityCursor,
+      );
+      final existingIds = _allCommunityExploreRecipes
+          .map((recipe) => recipe.id)
+          .toSet();
+      final newItems = result.data.items
+          .where((recipe) => existingIds.add(recipe.id))
+          .toList(growable: false);
+      _allCommunityExploreRecipes = <Recipe>[
+        ..._allCommunityExploreRecipes,
+        ...newItems,
+      ];
+      _communityCursor = result.data.cursor;
+      _communityHasMore = result.data.hasMore;
+      _communityErrorMessage = result.warning;
+
+      if (result.data.items.isEmpty) break;
+    }
+  }
+
   void _setCurrentPageRecipes(List<Recipe> recipes) {
     _communityRecipes = recipes
         .where((recipe) => recipe.source == RecipeSource.user)
@@ -444,7 +472,8 @@ class RecipeProvider extends ChangeNotifier {
   void _resetExplorePagination() {
     _allCommunityExploreRecipes = const <Recipe>[];
     _allApiExploreRecipes = const <Recipe>[];
-    _communityExploreLoaded = false;
+    _communityHasMore = true;
+    _communityCursor = null;
     _apiHasMore = true;
     _nextApiPage = 1;
     _apiTotalItems = null;

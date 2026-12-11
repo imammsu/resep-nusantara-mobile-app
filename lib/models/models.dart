@@ -1,4 +1,5 @@
 export 'category.dart';
+export 'community_recipe_page.dart';
 export 'favorite_item.dart';
 export 'ingredient.dart';
 export 'ingredient_group.dart';

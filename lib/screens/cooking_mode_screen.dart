@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../config/app_theme.dart';
 import '../config/routes.dart';
 import '../models/ingredient.dart';
 import '../models/ingredient_group.dart';
 import '../models/recipe.dart';
 import '../models/recipe_step.dart';
+import '../widgets/theme_toggle_button.dart';
 
 class CookingModeScreen extends StatefulWidget {
   const CookingModeScreen({required this.recipe, super.key});
@@ -41,11 +41,12 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
   }
 
   Future<void> _showIngredients() async {
+    final colors = Theme.of(context).colorScheme;
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
-      backgroundColor: AppTheme.background,
+      backgroundColor: colors.surface,
       builder: (context) => _IngredientsSheet(groups: widget.recipe.ingredientGroups),
     );
   }
@@ -116,6 +117,8 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                         ),
                       ),
                       const SizedBox(width: 12),
+                      const ThemeToggleButton(compact: true),
+                      const SizedBox(width: 4),
                       Material(
                         color: colors.surfaceContainerLowest,
                         shape: CircleBorder(
@@ -136,7 +139,7 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                     child: LinearProgressIndicator(
                       value: progress,
                       minHeight: 6,
-                      backgroundColor: const Color(0xFFEAE5E6),
+                       backgroundColor: colors.surfaceContainerHighest,
                       valueColor: AlwaysStoppedAnimation<Color>(colors.primary),
                     ),
                   ),
@@ -205,7 +208,7 @@ class _CookingModeScreenState extends State<CookingModeScreen> {
                                   : () => _goToStep(_currentStep - 1),
                               style: OutlinedButton.styleFrom(
                                 minimumSize: const Size.fromHeight(48),
-                                backgroundColor: const Color(0xFFF2EFF0),
+                                 backgroundColor: colors.surfaceContainerHigh,
                                 foregroundColor: colors.onSurfaceVariant,
                                 disabledForegroundColor:
                                     colors.onSurfaceVariant,
@@ -329,7 +332,7 @@ class _StepCard extends StatelessWidget {
           Text(
             step.instruction,
             style: textTheme.bodyLarge?.copyWith(
-              color: const Color(0xFF4E4143),
+              color: colors.onSurface,
               height: 1.5,
             ),
           ),

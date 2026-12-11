@@ -88,6 +88,40 @@ void main() {
     expect(firestore.savedRecipes.single.name, 'Resep Komunitas');
   });
 
+  test('RecipeRepository loads community recipes with a cursor', () async {
+    final firestore = FakeCommunitySource()
+      ..savedRecipes.addAll(
+        List<Recipe>.generate(
+          3,
+          (index) => Recipe(
+            source: RecipeSource.user,
+            id: 'community-$index',
+            name: 'Resep $index',
+          ),
+        ),
+      );
+    final repository = RecipeRepository(
+      api: FakeRecipeApi(),
+      firestore: firestore,
+      cache: FakeCache(),
+    );
+
+    final first = await repository.getCommunityRecipesPageResult(limit: 2);
+    final second = await repository.getCommunityRecipesPageResult(
+      limit: 2,
+      startAfter: first.data.cursor,
+    );
+
+    expect(first.source, RepositoryDataSource.remote);
+    expect(first.data.items.map((recipe) => recipe.id), [
+      'community-0',
+      'community-1',
+    ]);
+    expect(first.data.hasMore, isTrue);
+    expect(second.data.items.single.id, 'community-2');
+    expect(second.data.hasMore, isFalse);
+  });
+
   test('FavoriteRepository synchronizes remote favorite and cache', () async {
     final firestore = FakeCommunitySource();
     final repository = FavoriteRepository(
@@ -166,6 +200,21 @@ class FakeCommunitySource implements CommunityDataSource {
   @override
   Future<List<Recipe>> getCommunityRecipes({int limit = 20}) async {
     return savedRecipes.take(limit).toList(growable: false);
+  }
+
+  @override
+  Future<CommunityRecipePage> getCommunityRecipesPage({
+    int limit = 12,
+    Object? startAfter,
+  }) async {
+    final start = startAfter is int ? startAfter : 0;
+    final items = savedRecipes.skip(start).take(limit).toList(growable: false);
+    final end = start + items.length;
+    return CommunityRecipePage(
+      items: items,
+      hasMore: end < savedRecipes.length,
+      cursor: end,
+    );
   }
 
   @override

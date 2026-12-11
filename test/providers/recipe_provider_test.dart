@@ -175,6 +175,21 @@ class FakeCommunitySource implements CommunityDataSource {
   }
 
   @override
+  Future<CommunityRecipePage> getCommunityRecipesPage({
+    int limit = 12,
+    Object? startAfter,
+  }) async {
+    final start = startAfter is int ? startAfter : 0;
+    final items = savedRecipes.skip(start).take(limit).toList(growable: false);
+    final end = start + items.length;
+    return CommunityRecipePage(
+      items: items,
+      hasMore: end < savedRecipes.length,
+      cursor: end,
+    );
+  }
+
+  @override
   Future<List<Recipe>> getMyRecipes(String uid) async {
     return savedRecipes
         .where((recipe) => recipe.ownerId == uid)

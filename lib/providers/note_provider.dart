@@ -13,6 +13,7 @@ class NoteProvider extends ChangeNotifier {
   final Map<String, Note?> _notes = <String, Note?>{};
   bool _allNotesLoaded = false;
   bool _isLoading = false;
+  bool _isLoadingNotes = false;
   String? _errorMessage;
 
   bool get isLoading => _isLoading;
@@ -74,7 +75,9 @@ class NoteProvider extends ChangeNotifier {
       return const <Note>[];
     }
     if (_allNotesLoaded && !forceRefresh) return notes;
+    if (_isLoadingNotes) return notes;
 
+    _isLoadingNotes = true;
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -89,6 +92,7 @@ class NoteProvider extends ChangeNotifier {
       _errorMessage = firestoreErrorMessage(error);
       return const <Note>[];
     } finally {
+      _isLoadingNotes = false;
       _isLoading = false;
       notifyListeners();
     }

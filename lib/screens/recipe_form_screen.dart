@@ -8,6 +8,7 @@ import '../models/nutrition.dart';
 import '../models/recipe.dart';
 import '../models/recipe_step.dart';
 import '../providers/recipe_provider.dart';
+import '../widgets/theme_toggle_button.dart';
 
 class RecipeFormScreen extends StatefulWidget {
   const RecipeFormScreen({this.initialRecipe, super.key});
@@ -416,6 +417,7 @@ class _RecipeFormScreenState extends State<RecipeFormScreen> {
               ),
             ),
           ),
+          const ThemeToggleButton(compact: true),
         ],
       ),
     );

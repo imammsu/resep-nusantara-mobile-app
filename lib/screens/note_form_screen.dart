@@ -6,6 +6,7 @@ import '../models/note.dart';
 import '../models/recipe.dart';
 import '../providers/note_provider.dart';
 import '../providers/recipe_provider.dart';
+import '../widgets/theme_toggle_button.dart';
 
 class NoteFormScreen extends StatefulWidget {
   const NoteFormScreen({super.key, this.note, this.recipe});
@@ -136,6 +137,7 @@ class _NoteFormScreenState extends State<NoteFormScreen> {
             ),
           ],
         ),
+        actions: const [ThemeToggleButton(compact: true)],
       ),
       body: Form(
         key: _formKey,

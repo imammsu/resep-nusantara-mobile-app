@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../models/favorite_item.dart';
+import '../models/community_recipe_page.dart';
 import '../models/note.dart';
 import '../models/recipe.dart';
 import '../models/user_profile.dart';
@@ -64,6 +65,31 @@ class FirestoreService
           (document) => Recipe.fromFirestoreMap(document.id, document.data()),
         )
         .toList(growable: false);
+  }
+
+  @override
+  Future<CommunityRecipePage> getCommunityRecipesPage({
+    int limit = 12,
+    Object? startAfter,
+  }) async {
+    Query<Map<String, dynamic>> query = _recipes
+        .orderBy('createdAt', descending: true)
+        .limit(limit);
+    if (startAfter is DocumentSnapshot<Map<String, dynamic>>) {
+      query = query.startAfterDocument(startAfter);
+    }
+
+    final snapshot = await query.get();
+    final items = snapshot.docs
+        .map(
+          (document) => Recipe.fromFirestoreMap(document.id, document.data()),
+        )
+        .toList(growable: false);
+    return CommunityRecipePage(
+      items: items,
+      hasMore: items.length == limit,
+      cursor: snapshot.docs.isEmpty ? startAfter : snapshot.docs.last,
+    );
   }
 
   /// Fetches the current user's recipes without requiring a composite index.

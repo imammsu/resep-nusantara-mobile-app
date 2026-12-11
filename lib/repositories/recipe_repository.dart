@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import '../config/api_config.dart';
 import '../exceptions/repository_exception.dart';
 import '../models/category.dart';
+import '../models/community_recipe_page.dart';
 import '../models/recipe.dart';
 import '../models/recipe_page.dart';
 import '../models/repository_result.dart';
@@ -280,6 +281,56 @@ class RecipeRepository {
       }
       throw _repositoryError(
         'Resep komunitas tidak tersedia dari Firestore atau cache.',
+        error,
+      );
+    }
+  }
+
+  Future<RepositoryResult<CommunityRecipePage>> getCommunityRecipesPageResult({
+    int limit = 12,
+    Object? startAfter,
+  }) async {
+    if (limit < 1) {
+      throw ArgumentError('Limit harus lebih besar dari 0.');
+    }
+
+    try {
+      final page = await _firestore.getCommunityRecipesPage(
+        limit: limit,
+        startAfter: startAfter,
+      );
+      if (startAfter == null) {
+        await _writeRecipesCache(
+          _communityRecipesKey,
+          'community_recipes',
+          page.items,
+        );
+      } else {
+        for (final recipe in page.items) {
+          await _upsertRecipeCache(
+            _communityRecipesKey,
+            'community_recipes',
+            recipe,
+          );
+        }
+      }
+      return RepositoryResult(data: page, source: RepositoryDataSource.remote);
+    } catch (error) {
+      if (startAfter == null) {
+        final cached = await _readRecipesCache(_communityRecipesKey);
+        if (cached != null) {
+          return RepositoryResult(
+            data: CommunityRecipePage(
+              items: cached.take(limit).toList(growable: false),
+              hasMore: false,
+            ),
+            source: RepositoryDataSource.cache,
+            warning: _warning(error),
+          );
+        }
+      }
+      throw _repositoryError(
+        'Halaman resep komunitas tidak tersedia dari Firestore atau cache.',
         error,
       );
     }
